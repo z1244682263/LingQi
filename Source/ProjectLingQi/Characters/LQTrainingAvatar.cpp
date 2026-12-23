@@ -20,7 +20,7 @@ ULQTrainingAvatar::ULQTrainingAvatar()
     Base = Material.Object;
 }
 
-void ULQTrainingAvatar::Assemble(float BladeLength)
+void ULQTrainingAvatar::Assemble(float BladeLength, bool bRevenant, ELQEnemyStyle Kind)
 {
     if (Torso || !ensure(Block && Oval && Base)) { return; }
 
@@ -31,10 +31,21 @@ void ULQTrainingAvatar::Assemble(float BladeLength)
         return Material;
     };
     auto* Ink = Dye(FColor(26, 29, 40));
-    auto* Iron = Dye(FColor(64, 83, 108));
-    auto* Brass = Dye(FColor(239, 173, 74));
-    auto* Red = Dye(FColor(207, 38, 30));
+    auto* Iron = Dye(bRevenant ? FColor(61,45,75) : FColor(64, 83, 108));
+    auto* Brass = Dye(bRevenant ? FColor(89,223,201) : FColor(239, 173, 74));
+    auto* Red = Dye(bRevenant ? FColor(24,108,112) : FColor(207, 38, 30));
     auto* Jade = Dye(FColor(82, 228, 223));
+    if (Kind==ELQEnemyStyle::Armored)
+    {
+        Iron=Dye(FColor(122,48,28));
+        Brass=Dye(FColor(254,159,53));
+        Red=Dye(FColor(39,34,35));
+    }
+    if (Kind==ELQEnemyStyle::Ranged)
+    {
+        Iron=Dye(FColor(51,77,158));
+        Red=Dye(FColor(97,179,225));
+    }
 
     auto Joint = [this](USceneComponent* Parent, FVector Origin)
     {
@@ -70,6 +81,11 @@ void ULQTrainingAvatar::Assemble(float BladeLength)
     Shape(Weapon, Steel, {BladeLength*.5+6,0,-2.5}, {BladeLength-12,2.8,2.2});
     Shape(Weapon, Jade, {BladeLength*.38+9,1.4,1}, {BladeLength*.62,.5,.8});
     Shape(Weapon, Steel, {BladeLength-4,0,0}, {10,2.4,4},false,FRotator(23,0,0));
+    if (Kind==ELQEnemyStyle::Ranged)
+    {
+        Shape(Weapon,Brass,{BladeLength-7,0,0},{22,22,22},true);
+        Shape(Weapon,Iron,{BladeLength-7,0,0},{7,28,28},false,FRotator(0,0,45));
+    }
     Torso = Joint(this, FVector(0,0,-4));
     Shape(Torso, Ink, {0,0,21}, {28,36,57}, true);
     Shape(Torso, Iron, {0,0,33}, {30,45,39}, true);
@@ -82,6 +98,32 @@ void ULQTrainingAvatar::Assemble(float BladeLength)
     Shape(Torso, Ink, {0,0,67}, {25,24,31}, true);
     Shape(Torso, Iron, {9,0,64}, {11,23,22}, true);
     Shape(Torso, Brass, {13,0,68}, {4,21,3});
+    if (bRevenant)
+    {
+        auto* Bone=Dye(FColor(216,211,184));
+        if (Kind==ELQEnemyStyle::Armored)
+        {
+            Shape(Torso,Iron,{0,0,28},{39,60,53},true);
+            for (int N=0;N<4;++N)
+            {
+                Shape(Torso,Brass,FVector(18,0,11+N*10),{6,47,8});
+            }
+            for (int Side : {-1,1})
+            {
+                Shape(Torso,Iron,FVector(0,Side*34,43),{42,26,30});
+                Shape(Torso,Brass,FVector(0,Side*34,32),{43,27,5});
+            }
+        }
+        if (Kind==ELQEnemyStyle::Ranged) { Shape(Torso,Iron,{0,0,81},{72,72,10},true); }
+        Shape(Torso,Bone,{15,0,57},{8,19,12},true);
+        Shape(Torso,Iron,{1,0,79},{39,40,12},true);
+        for (int Side : {-1,1})
+        {
+            Shape(Torso,Bone,FVector(5,Side*18,87),{6,6,28},false,FRotator(12,0,Side*25));
+            Shape(Torso,Jade,FVector(16,Side*7,67),{5,9,4},false,FRotator(0,0,Side*24));
+            Shape(Torso,Iron,FVector(-7,Side*28,46),{32,28,12},false,FRotator(0,0,Side*20));
+        }
+    }
     Shape(Torso, Ink, {-5,0,83}, {14,15,14}, true);
     Shape(Torso, Red, {-4,0,79}, {13,17,4});
     Shape(Torso, Red, {0,0,51}, {34,39,16}, true);

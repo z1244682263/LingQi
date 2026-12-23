@@ -50,7 +50,7 @@ def validate():
           "enhanced player and component")
     controls = inputs["/Script/ProjectLingQi.LQPlayerController"]
     keys = [value.strip().lower() for key, value in controls.items() if key.endswith("key")]
-    expected = "Forward Back Left Right Run Jump Dodge Light Heavy Lock Previous Next Guard Interact".split()
+    expected = "Forward Back Left Right Run Jump Dodge Light Heavy Lock Previous Next Guard Interact Duel Ranged Armored".split()
     check(len(set(keys)) == len(keys) and all(keys) and all(k+"Key" in controls for k in expected),
           "distinct movement and combat keys")
     for header in sorted(MODULE.rglob("*.h")):

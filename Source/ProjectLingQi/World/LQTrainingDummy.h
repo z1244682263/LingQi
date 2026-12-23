@@ -16,6 +16,7 @@ public:
     virtual void Tick(float DeltaSeconds) override;
     ULQCombatComponent* Stats() const { return Combat; }
     bool Challenge(class ALQHero* Hero);
+    void SetTraining(bool bEnabled);
     float Warning() const { return Countdown > 0 ? 1.f-Countdown/Telegraph : -1.f; }
     float Reach() const { return StrikeRange; }
 private:

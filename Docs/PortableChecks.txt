@@ -6,12 +6,17 @@ PASS ProjectLingQiEditor rules
 PASS editor, game and cook map agree
 PASS game mode
 PASS enhanced player and component
-PASS seven distinct traversal keys
+PASS distinct movement and combat keys
+PASS LQRevenant.h UHT include order
+PASS LQSpiritBolt.h UHT include order
 PASS LQHero.h UHT include order
 PASS LQTrainingAvatar.h UHT include order
+PASS LQCombatComponent.h UHT include order
 PASS LQGameMode.h UHT include order
 PASS LQPlayerController.h UHT include order
+PASS LQTrainingHUD.h UHT include order
 PASS LQCourtyard.h UHT include order
+PASS LQTrainingDummy.h UHT include order
 PASS movement configuration ranges
 > C:\WINDOWS\system32\cmd.exe /d /c compile.cmd
 **********************************************************************
@@ -43,7 +48,11 @@ PASS four full high boundaries
 PASS central path has full jump clearance
 PASS stairs continuous and below step limit
 PASS running arc can clear hurdle in ideal ballistic model
-22 checks, 0 failed. Ideal apex 102.234 cm
+PASS clear center line through gate
+PASS route around pier
+PASS route around hurdle
+PASS reach stair platform from low side
+26 checks, 0 failed. Ideal apex 102.234 cm
 > g++ -std=c++11 -Wall -Wextra -pedantic -Werror -IE:\codex\2026-12-23\new-chat-2\outputs\ProjectLingQi\Source\ProjectLingQi E:\codex\2026-12-23\new-chat-2\outputs\ProjectLingQi\Tests\TraversalChecks.cpp -o E:\codex\2026-12-23\new-chat-2\outputs\ProjectLingQi\Saved\Checks\Traversal-gcc.exe
 > E:\codex\2026-12-23\new-chat-2\outputs\ProjectLingQi\Saved\Checks\Traversal-gcc.exe 575.0 1617.0 650.0 0.32 0.38 380.0
 PASS eight directions normalized, idle stays still
@@ -68,5 +77,9 @@ PASS four full high boundaries
 PASS central path has full jump clearance
 PASS stairs continuous and below step limit
 PASS running arc can clear hurdle in ideal ballistic model
-22 checks, 0 failed. Ideal apex 102.234 cm
+PASS clear center line through gate
+PASS route around pier
+PASS route around hurdle
+PASS reach stair platform from low side
+26 checks, 0 failed. Ideal apex 102.234 cm
 OK: portable checks only. UE build and game smoke test are separate.

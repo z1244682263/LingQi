@@ -84,6 +84,16 @@ void ALQTrainingDummy::BeginPlay()
     Shape(Iron,{0,0,185},{30,34,12},true);
 }
 
+void ALQTrainingDummy::SetTraining(bool bEnabled)
+{
+    Countdown=FollowThrough=0;
+    Challenger.Reset();
+    Combat->ResetState(Durability);
+    SetActorHiddenInGame(!bEnabled);
+    SetActorEnableCollision(bEnabled);
+    SetActorTickEnabled(bEnabled);
+}
+
 bool ALQTrainingDummy::Challenge(ALQHero* Hero)
 {
     if (Countdown>0 || FollowThrough>0 || !Hero || Combat->Health()<=0 ||

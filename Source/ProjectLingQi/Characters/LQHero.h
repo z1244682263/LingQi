@@ -22,6 +22,7 @@ public:
 
     void Drive(const FVector2D& Axes, bool bRun, bool bJump, bool bDodge);
     void Attack(bool bHeavy);
+    void EnterCourt(const FVector& Location);
     void SetTarget(AActor* Target) { Locked = Target; }
     AActor* FocusTarget() const { return Locked.Get(); }
     ULQCombatComponent* Stats() const { return Combat; }
@@ -64,6 +65,7 @@ protected:
 
 private:
     TWeakObjectPtr<AActor> Locked;
+    float LockBlend = 0.f;
     LingQi::FTraversal Traversal;
     bool bRunning = false;
     void StartRoll(const FVector& Direction);

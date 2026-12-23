@@ -1,4 +1,5 @@
 #include "Characters/TraversalModel.h"
+#include "AI/CourtRoute.h"
 #include "World/CourtyardLayout.h"
 #include <iostream>
 #include <cstdlib>
@@ -110,6 +111,22 @@ int main(int argc, char** argv)
     Check(Lane,"central path has full jump clearance");
     Check(Count==5 && Steps,"stairs continuous and below step limit");
     Check(Hurdle,"running arc can clear hurdle in ideal ballistic model");
+    FCourtRoute Route(40);
+    auto Reachable=[&](FRoutePoint From,FRoutePoint Goal)
+    {
+        for (int I=0; I<12; ++I)
+        {
+            const auto Point=Route.Next(From,Goal);
+            if (!Route.Clear(From,Point)) { return false; }
+            if (Close(Point.X,Goal.X) && Close(Point.Y,Goal.Y)) { return true; }
+            From=Point;
+        }
+        return false;
+    };
+    Check(Route.Clear({1190,0},{-1650,0}),"clear center line through gate");
+    Check(!Route.Clear({1900,-530},{800,-530}) && Reachable({1900,-530},{800,-530}),"route around pier");
+    Check(!Route.Clear({800,-980},{-1000,-980}) && Reachable({800,-980},{-1000,-980}),"route around hurdle");
+    Check(!Route.Clear({1280,1060},{680,1060}) && Reachable({1280,1060},{680,1060}),"reach stair platform from low side");
     std::cout << Cases << " checks, " << Failures << " failed. Ideal apex " << Apex << " cm\n";
     return Failures ? 1 : 0;
 }

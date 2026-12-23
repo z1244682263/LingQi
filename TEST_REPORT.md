@@ -2,7 +2,25 @@
 
 ## 结论
 
-阶段 1 的编译和引擎内验收通过。环境详见 [环境记录](Docs/ENVIRONMENT.md)，独立规则见 [离线报告](Docs/PortableChecks.txt)。
+0.3.0 已通过阶段 1 至 3 的自动验收。环境详见 [环境记录](Docs/ENVIRONMENT.md)，独立规则见 [离线报告](Docs/PortableChecks.txt)。
+
+## 0.3.0 Win64 对战与交付
+
+执行 `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Tools\LingQi.ps1 Package`。20261223-220736-431 批次构建 Development Editor 和 Game 均成功。烹饪 441/441 项，日志 0 错误、0 警告。归档在 Packaging/20261223-220736-431/Windows，UAT 退出 0。两种游戏进程各跑一次移动、假人、对战。以 60 Hz 固定步长、退出码和日志标记校验，6 个日志均为 PASS。
+
+| 真实 UE 场景 | 结果 |
+|---|---|
+| 执刃亡灵追击，无输入 | 由约 10.5 米接近至约 1.37 米。生命依次 200 → 140 → 80 → 20 → 0，判负并复活 |
+| 再次挑战，四连轻击 | 敌人 132 → 108 → 78 → 42 → 0。主角 200，胜利 |
+| 铁甲卫，重重再接四轻 | 第一次护甲 1、血 145，第二次破甲、血 130。主角被打掉 90，取胜时剩 110 |
+| 引魂术士 | 初始距离 10.5 米，弹道实扣 40，主角接近并用连段取胜，剩 120 |
+| 每场结束 | 3 秒后回到出生点，生命全满、解锁、对手清理，恢复训练模式 |
+| 独立入口 | Windows/ProjectLingQi.exe 加 -RenderOffscreen -windowed -ResX=1280 -ResY=720 -LingQiCapture -UseFixedTimeStep -FPS=60，分别加 -LingQiDuel、-LingQiCombat。220940 与 221542 两份 PackageRender 日志均 PASS 且退出 0 |
+| ZIP | LingQi-0.3.0-Win64.zip，275376884 字节，40 项 CRC 验证通过。解压到另一目录，未传玩法测试参数，D3D12 载入 LQGameMode 与 16 个阻挡体，截图核对可见三种挑战，自动退出 0 |
+
+MSVC 与 GCC 各通过 26 项。新增静态可见图的穿门、绕柱、绕栏和平台入口用例。GCC 4.9 首次将数组初始化判为缺失字段，改用显式 fill 后仍保持 -Werror。初次实战图显示主角遮挡敌人，调整锁定视角并以同一敌人重新渲染确认改善。
+
+局限包括实物键鼠与长时间运行、动态绕障、台阶追击、背击和击飞距离、远程弹体擦墙与其他电脑启动。此处均未给出实测帧率。见 [操作记录](Docs/PlayGuide.md)。
 
 ## 阶段 2 验收
 

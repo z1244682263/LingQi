@@ -1,6 +1,8 @@
 #include "Core/LQPlayerController.h"
 
 #include "Characters/LQHero.h"
+#include "Core/LQGameMode.h"
+#include "AI/LQRevenant.h"
 #include "Combat/LQCombatComponent.h"
 #include "World/LQTrainingDummy.h"
 #include "EngineUtils.h"
@@ -67,6 +69,9 @@ void ALQPlayerController::SetupInputComponent()
     Button(NextKey,&ThisClass::OnNext);
     Button(PreviousKey,&ThisClass::OnPrevious);
     Button(InteractKey,&ThisClass::OnInteract);
+    Button(DuelKey,&ThisClass::OnDuel);
+    Button(RangedKey,&ThisClass::OnRanged);
+    Button(ArmoredKey,&ThisClass::OnArmored);
     auto* Guard = Action(EInputActionValueType::Boolean);
     OnFoot->MapKey(Guard,FKey(GuardKey));
     Input->BindAction(Guard,ETriggerEvent::Triggered,this,&ThisClass::OnGuard);
@@ -117,6 +122,17 @@ void ALQPlayerController::OnLook(const FInputActionValue& Input)
 
 void ALQPlayerController::UpdateAim(ALQHero& Hero, float Delta)
 {
+    if (auto* Mode=GetWorld()->GetAuthGameMode<ALQGameMode>(); Mode && Mode->Opponent())
+    {
+        ALQRevenant* Enemy=Mode->Opponent();
+        if (bToggle) { Hero.SetTarget(Hero.FocusTarget() ? nullptr : Enemy); }
+        if (Hero.FocusTarget() && Mode->State()==ELQDuel::Active)
+        {
+            const double Yaw=(Enemy->GetActorLocation()-Hero.GetActorLocation()).Rotation().Yaw;
+            SetControlRotation(FMath::RInterpTo(GetControlRotation(),FRotator(-18,Yaw,0),Delta,12.f));
+        }
+        return;
+    }
     auto* Current = Cast<ALQTrainingDummy>(Hero.FocusTarget());
     if (!bToggle && !bInteract && !Current) { return; }
     auto Visible = [&](ALQTrainingDummy* Dummy)
@@ -172,6 +188,11 @@ void ALQPlayerController::UpdateAim(ALQHero& Hero, float Delta)
 void ALQPlayerController::ProcessPlayerInput(const float DeltaTime, const bool bGamePaused)
 {
     static const bool bCombatSmoke = FParse::Param(FCommandLine::Get(),TEXT("LingQiCombat"));
+    static const bool bDuelSmoke = FParse::Param(FCommandLine::Get(),TEXT("LingQiDuel"));
+    if (bDuelSmoke && IsLocalController())
+    {
+        DuelSmoke.Step(*this,{DuelKey,LightKey,HeavyKey,ArmoredKey,RangedKey,ForwardKey});
+    }
     if (bCombatSmoke && IsLocalController())
     {
         CombatSmoke.Step(*this, {ForwardKey,LightKey,HeavyKey,LockKey,NextKey,PreviousKey,InteractKey,GuardKey,DodgeKey});
@@ -202,15 +223,23 @@ void ALQPlayerController::PostProcessInput(const float DeltaTime, const bool bGa
     {
         if (auto* Hero = Cast<ALQHero>(GetPawn()))
         {
-            UpdateAim(*Hero,DeltaTime);
-            Hero->Stats()->Guard(bGuardHeld && !Hero->IsDodging() && Hero->GetCharacterMovement()->IsMovingOnGround());
-            if ((bLightEdge || bHeavyEdge) && !bDodgeEdge && !bGuardHeld) { Hero->Attack(bHeavyEdge); }
-            Hero->Drive(Axes, bRunHeld, bJumpEdge, bDodgeEdge);
+            auto* Mode=GetWorld()->GetAuthGameMode<ALQGameMode>();
+            if (bDuel && Mode) { Mode->BeginDuel(Hero,ELQEnemyStyle::Blade); }
+            if (bRanged && Mode) { Mode->BeginDuel(Hero,ELQEnemyStyle::Ranged); }
+            if (bArmored && Mode) { Mode->BeginDuel(Hero,ELQEnemyStyle::Armored); }
+            if (!Mode || Mode->State()==ELQDuel::Training || Mode->State()==ELQDuel::Active)
+            {
+                UpdateAim(*Hero,DeltaTime);
+                Hero->Stats()->Guard(bGuardHeld && !Hero->IsDodging() && Hero->GetCharacterMovement()->IsMovingOnGround());
+                if ((bLightEdge || bHeavyEdge) && !bDodgeEdge && !bGuardHeld) { Hero->Attack(bHeavyEdge); }
+                Hero->Drive(Axes, bRunHeld, bJumpEdge, bDodgeEdge);
+            }
         }
     }
     Axes = FVector2D::ZeroVector;
     bRunHeld = bJumpEdge = bDodgeEdge = false;
     bLightEdge = bHeavyEdge = false;
     bGuardHeld = bToggle = bInteract = false;
+    bDuel = bRanged = bArmored = false;
     Cycle = 0;
 }

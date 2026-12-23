@@ -2,7 +2,13 @@
 
 原创 Windows 单机第三人称动作 RPG。玩家先独自作战，再召唤巨型守护灵、换控、合击与融合。当前为**试剑庭战斗原型**。完整需求见 [项目原文](PROJECT_BRIEF.md)，本轮结果见 [进度](PROGRESS.md) 和 [测试报告](TEST_REPORT.md)。
 
-## 首次启动
+## 直接试玩 0.3.0
+
+在当前电脑双击 [PlayLingQi.cmd](PlayLingQi.cmd)，直接运行已验证的 Win64 开发包，无需再编译或打开编辑器。也可直接打开 [ProjectLingQi.exe](Packaging/20261223-220736-431/Windows/ProjectLingQi.exe)。如用压缩包，请将 LingQi-0.3.0-Win64.zip 完整解压后运行。不要单独复制 exe。
+
+按 T 挑战执刃亡灵，Y 挑战引魂术士，U 挑战铁甲卫。胜负结算后 3 秒回到训练场。第一次尝试推荐先用假人熟悉挥刀节奏，见 [试玩说明](Docs/PlayGuide.md)。
+
+## 从源码启动
 
 当前电脑已安装 UE 5.7.4、VS 2022 与 Windows SDK。如需在新电脑部署，参考 [环境记录](Docs/ENVIRONMENT.md) 与 [Epic 安装指引](https://dev.epicgames.com/documentation/en-us/unreal-engine/install-unreal-engine)。
 
@@ -23,6 +29,7 @@
 | 中键 / 滚轮 | 锁定或解锁 / 切换训练目标 |
 | F | 距假人 3.2 米内引招一次。预警将满时按左 Ctrl 或空格 |
 | 左 Ctrl | 按住正面格挡，命中前 0.17 秒内起手可弹反 |
+| T / Y / U | 近战 / 远程 / 重甲单人挑战，开场自动锁定 |
 | Alt + F4 | 关闭独立游戏窗口 |
 
 进入后按中键锁定右前方假人，按 W 走到约一臂距离后松开，轻击。连招按约 0.35 秒间隔输入下一次按键，长按不连发。假人被击倒 3 秒后复位。解锁后从中轴面朝门洞直行。左侧用助跑跳过矮栏，右侧步行登上五级台阶，沿中轴跑向远墙并向墙闪避。最后贴墙旋转视角，检查弹簧臂是否缩回。已通过引擎内模拟输入，实体键鼠手感待体验。训练刀与假人为程序生成的占位模型。按键名在 `Config/DefaultInput.ini`，速度和镜头参数在 `Config/DefaultGame.ini`。编辑配置后重启。
@@ -46,8 +53,8 @@ python .\Tools\verify.py
 
 - `verify.py` 使用 Python 3.11 和 MSVC 或 GCC 验证配置、移动规则与关卡几何，不加载 UE。可用 `--compiler both` 进行双编译器回归。
 - `Check` 核对 VS、SDK、引擎文件与基础资源。`Generate` 生成可选 VS 工程文件。`Build` 编译 Win64 Development Editor，限制同时执行的编译动作数为 2。
-- `Smoke` 构建后以无渲染模式分别运行移动和战斗测试。`Play` 和 `Editor` 先尝试构建再打开游戏或编辑器。日志见 `Saved/Logs`。
-- `Package` 将先构建并验证引擎内测试，随后调用 [RunUAT BuildCookRun](https://dev.epicgames.com/documentation/en-us/unreal-engine/build-operations-cooking-packaging-deploying-and-running-projects-in-unreal-engine) 烹饪并归档 Win64 Development 版本到 `Packaging/<时间戳>`，复测内部游戏二进制。打包后仍须双击归档中的启动程序，检查有画面的独立流程。发布前保留整个打包目录。
+- `Smoke` 构建后以无渲染模式分别运行移动、战斗和对战测试。`Play` 和 `Editor` 先尝试构建再打开游戏或编辑器。日志见 `Saved/Logs`。
+- `Package` 将先构建并验证引擎内测试，随后调用 [RunUAT BuildCookRun](https://dev.epicgames.com/documentation/en-us/unreal-engine/build-operations-cooking-packaging-deploying-and-running-projects-in-unreal-engine) 烹饪并归档 Win64 Development 版本到 `Packaging/<时间戳>`，复测内部游戏二进制。随后可单独运行归档入口检查图形回归。PlayLingQi.cmd 固定到本轮通过验证的版本，后续发布时更新路径。转移游戏时保留 Engine、ProjectLingQi 和入口文件。
 - Git 仅在本地管理。新增大型模型、资产或音频前确认 `git lfs status`。不要提交 Saved、编译产物和引擎缓存。
 
 ## 项目导航

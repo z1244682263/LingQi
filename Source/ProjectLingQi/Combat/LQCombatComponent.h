@@ -44,9 +44,16 @@ public:
     void ResetState(float HealthLimit);
     bool Request(ELQAttack Input);
     void Advance(float Delta);
+    float HeavyWindup() const;
+    float AttackAge() const { return Age; }
+    bool WindingUp() const { return IsAttacking() && Age < Moves[StrikeIndex].Windup; }
     bool IsAttacking() const { return StrikeIndex != INDEX_NONE; }
     FLQBladePose Pose() const;
-    bool Receive(AActor* Source, float RawDamage);
+    bool Receive(AActor* Source, float RawDamage, bool bBreaker=false);
+    void EquipArmor(int32 Layers, float Strength);
+    bool IsArmored() const { return Armor>0; }
+    int32 ArmorLeft() const { return Armor; }
+    bool CanLaunch() const { return bLift; }
     void Guard(bool bHold);
     bool IsGuarding() const { return bGuarding; }
     bool CanEvade() const;
@@ -56,7 +63,8 @@ public:
     float ResponseAge() const;
     float Resonance() const { return Charge; }
     float ResonanceLimit() const { return MaxCharge; }
-    float Spirit() const { return MaxSpirit; }
+    float Spirit() const { return SpiritValue; }
+    float SpiritLimit() const { return MaxSpirit; }
     float Health() const { return HP; }
     float MaxHealth() const { return MaxHP; }
     float Energy() const { return Stamina; }
@@ -90,8 +98,14 @@ private:
     UPROPERTY(Config) float EvadeCharge = 5;
     UPROPERTY(Config) float MaxCharge = 100;
     UPROPERTY(Config) float MaxSpirit = 100;
+    UPROPERTY(Config) float ArmorDamageScale = .25f;
+    UPROPERTY(Config) float ArmorBreakDuration = 3.5f;
+    UPROPERTY(Config) float BreakPower = 2.5f;
+    int32 Armor = 0, MaxArmor = 0;
+    float DamageScale = 1, BrokenTime = 0;
+    bool bLift = false;
     ELQResponse LastResponse = ELQResponse::None;
-    float Charge = 0;
+    float Charge = 0, SpiritValue = 0;
     bool bGuarding = false, bTired = false;
     double BlockStart = -10, NextParry = -10, InvulnerableFrom = -10, InvulnerableUntil = -10, LastEvent = -10;
     void Spend(float Amount);

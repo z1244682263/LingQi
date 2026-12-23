@@ -27,4 +27,4 @@
 
 [官方引擎流程](https://dev.epicgames.com/documentation/en-us/unreal-engine/install-unreal-engine) 要求使用 Epic 账号登录并处理许可。用户已批准安装，实际登录与协议选择由本人完成。安装时短暂隐藏游戏库并重启启动器，安装后已还原游戏库及最小化到托盘选项。默认安装位置改为 E:\EpicGames。未领取商品。VS 版本选取依据为 [Epic 5.7 兼容表](https://dev.epicgames.com/documentation/en-us/unreal-engine/setting-up-visual-studio-development-environment-for-cplusplus-projects-in-unreal-engine?application_version=5.7)，组件和路径参数见 Microsoft 的 [工作负载清单](https://learn.microsoft.com/en-us/visualstudio/install/workload-component-id-vs-community?view=vs-2022) 与 [安装参数](https://learn.microsoft.com/en-us/visualstudio/install/use-command-line-parameters-to-install-visual-studio?view=vs-2022)。
 
-开发首轮先用双并行编译、720p 开窗、无渲染物理检查，再做 1080p 负载测试。当前没有实际 GPU 帧时、帧率、着色器编译耗时或烹饪性能结论。
+开发首轮先用双并行编译、720p 开窗、无渲染物理检查，再做 1080p 负载测试。开发包 0.3.0 已完成 UAT 烹饪、归档和独立程序 D3D12 离屏渲染。当前没有实际 GPU 帧时、帧率、着色器编译耗时或烹饪性能结论。

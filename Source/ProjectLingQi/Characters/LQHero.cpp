@@ -2,6 +2,8 @@
 
 #include "Characters/LQTrainingAvatar.h"
 #include "Combat/LQCombatComponent.h"
+#include "Core/LQGameMode.h"
+#include "GameFramework/Controller.h"
 #include "World/CourtyardLayout.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -55,6 +57,20 @@ void ALQHero::BeginPlay()
 bool ALQHero::IsDodging() const
 {
     return GetWorld() && Traversal.IsDodging(GetWorld()->GetTimeSeconds());
+}
+
+void ALQHero::EnterCourt(const FVector& Location)
+{
+    Locked.Reset();
+    Traversal = {};
+    bRunning=false;
+    StopJumping();
+    GetCharacterMovement()->StopMovementImmediately();
+    GetCharacterMovement()->RemoveRootMotionSource(FName(TEXT("LingQiDodge")));
+    GetCharacterMovement()->bOrientRotationToMovement=true;
+    Combat->ResetState(Combat->MaxHealth());
+    SetActorLocationAndRotation(Location,FRotator::ZeroRotator,false,nullptr,ETeleportType::TeleportPhysics);
+    if (Controller) { Controller->SetControlRotation(FRotator(-12,0,0)); }
 }
 
 void ALQHero::Attack(bool bHeavy)
@@ -127,11 +143,19 @@ void ALQHero::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     Combat->Advance(DeltaSeconds);
-    if (Combat->Health()<=0 && Combat->SecondsSinceHit()>=3.f)
+    if (Combat->Health()<=0 && Combat->SecondsSinceHit()>=3.f &&
+        GetWorld()->GetAuthGameMode<ALQGameMode>() && GetWorld()->GetAuthGameMode<ALQGameMode>()->State()==ELQDuel::Training)
     {
         Combat->ResetState(Combat->MaxHealth());
     }
-    Boom->TargetArmLength = FMath::FInterpTo(Boom->TargetArmLength,Locked.IsValid()?440.f:365.f,DeltaSeconds,8.f);
+    LockBlend=FMath::FInterpConstantTo(LockBlend,Locked.IsValid()?1.f:0.f,DeltaSeconds,4.f);
+    Boom->TargetArmLength = 365.f + 75.f*LockBlend;
+    // 锁定时斜看交战轴，主角和对手分居两侧。攻击方向仍由控制器指向目标。
+    Boom->bUsePawnControlRotation = LockBlend<=0.f;
+    if (LockBlend>0.f)
+    {
+        Boom->SetWorldRotation(GetControlRotation()+FRotator(-5.f,-32.f,0)*LockBlend);
+    }
     const float Speed = GetVelocity().Size2D();
     const bool bFast = bRunning && Speed > WalkSpeed && !IsDodging();
     const float Target = bFast ? RunningFov : WalkingFov;
@@ -140,5 +164,10 @@ void ALQHero::Tick(float DeltaSeconds)
     {
         Avatar->Pose(DeltaSeconds, Speed, GetCharacterMovement()->IsFalling(),
             Traversal.RollFraction(GetWorld()->GetTimeSeconds()), Combat->Pose());
+        if (Combat->Health()<=0)
+        {
+            const float Fall=FMath::Clamp(Combat->SecondsSinceHit()*2.6f,0.f,1.f);
+            Avatar->SetRelativeLocationAndRotation(FVector(0,0,-63*Fall),FRotator(87*Fall,0,0));
+        }
     }
 }

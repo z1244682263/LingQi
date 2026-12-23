@@ -22,6 +22,10 @@ void ULQCombatComponent::ResetState(float HealthLimit)
     StopAttack();
     LastResponse = ELQResponse::None;
     Charge = 0;
+    SpiritValue = MaxSpirit;
+    Armor=MaxArmor;
+    BrokenTime=0;
+    bLift=false;
     bGuarding = bTired = false;
     BlockStart = NextParry = InvulnerableFrom = InvulnerableUntil = LastEvent = -10;
     Age = Rest = LastLoss = 0;
@@ -94,7 +98,13 @@ float ULQCombatComponent::SecondsSinceHit() const
     return GetWorld()->GetTimeSeconds() - LastHit;
 }
 
-bool ULQCombatComponent::Receive(AActor* Source, float RawDamage)
+void ULQCombatComponent::EquipArmor(int32 Layers,float Strength)
+{
+    MaxArmor=Armor=FMath::Max(0,Layers);
+    DamageScale=Strength;
+}
+
+bool ULQCombatComponent::Receive(AActor* Source, float RawDamage,bool bBreaker)
 {
     if (!IsValid(Source) || Source == GetOwner() || HP <= 0 || RawDamage <= 0) { return false; }
     LastEvent = GetWorld()->GetTimeSeconds();
@@ -126,7 +136,18 @@ bool ULQCombatComponent::Receive(AActor* Source, float RawDamage)
         LastResponse = ELQResponse::Broken;
         Guard(false);
     }
-    StopAttack();
+    const bool bProtected=Armor>0 && FVector::DotProduct(Toward,GetOwner()->GetActorForwardVector())>0;
+    bLift=bBreaker && MaxArmor==0;
+    if (bProtected)
+    {
+        RawDamage*=ArmorDamageScale;
+        if (bBreaker && --Armor==0)
+        {
+            BrokenTime=ArmorBreakDuration;
+            LastResponse=ELQResponse::Broken;
+        }
+    }
+    if (!bProtected || Armor==0 || HP<=RawDamage) { StopAttack(); }
     LastLoss = FMath::Min(HP, RawDamage);
     HP -= LastLoss;
     LastHit = GetWorld()->GetTimeSeconds();
@@ -154,6 +175,12 @@ bool ULQCombatComponent::Start(FName Move, int32 Depth)
     return true;
 }
 
+float ULQCombatComponent::HeavyWindup() const
+{
+    for (const auto& Move : Moves) { if (Move.Id==FirstHeavy) { return Move.Windup; } }
+    return 0;
+}
+
 bool ULQCombatComponent::Request(ELQAttack Input)
 {
     if (Input == ELQAttack::None) { return false; }
@@ -167,6 +194,11 @@ bool ULQCombatComponent::Request(ELQAttack Input)
 
 void ULQCombatComponent::Advance(float Delta)
 {
+    if (BrokenTime>0)
+    {
+        BrokenTime-=Delta;
+        if (BrokenTime<=0) { Armor=MaxArmor; }
+    }
     Rest = FMath::Max(0.f, Rest - Delta);
     if (Rest <= 0 && !bGuarding) { Stamina = FMath::Min(StaminaLimit, Stamina + RegenRate * Delta); }
     if (!IsAttacking()) { return; }
@@ -241,7 +273,7 @@ void ULQCombatComponent::Trace(const FLQStrike& Move, float From, float To)
             Sight.AddIgnoredActor(Target);
             if (GetWorld()->LineTraceTestByChannel(Owner->GetActorLocation(),Hit.ImpactPoint,ECC_Visibility,Sight)) { continue; }
             Touched.Add(Target);
-            Victim->Receive(Owner,BaseDamage*Move.Power);
+            Victim->Receive(Owner,BaseDamage*Move.Power*DamageScale,Move.Power>=BreakPower);
         }
     }
 }

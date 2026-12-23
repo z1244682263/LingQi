@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/SceneComponent.h"
+#include "AI/LQEnemyStyle.h"
 #include "LQTrainingAvatar.generated.h"
 
 class UMaterialInterface;
@@ -16,7 +17,7 @@ class PROJECTLINGQI_API ULQTrainingAvatar : public USceneComponent
 
 public:
     ULQTrainingAvatar();
-    void Assemble(float BladeLength);
+    void Assemble(float BladeLength, bool bRevenant=false, ELQEnemyStyle Kind=ELQEnemyStyle::Blade);
     void Pose(float DeltaSeconds, float Speed, bool bFalling, float RollFraction, const FLQBladePose& Blade);
 
 private:

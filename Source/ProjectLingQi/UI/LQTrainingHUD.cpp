@@ -1,6 +1,8 @@
 #include "UI/LQTrainingHUD.h"
 
 #include "Characters/LQHero.h"
+#include "AI/LQRevenant.h"
+#include "Core/LQGameMode.h"
 #include "Combat/LQCombatComponent.h"
 #include "World/LQTrainingDummy.h"
 #include "Engine/Canvas.h"
@@ -71,18 +73,77 @@ void ALQTrainingHUD::DrawHUD()
     };
     Row(52,TEXT("生命"),Stats->Health(),Stats->MaxHealth(),Vermilion);
     Row(77,TEXT("体力"),Stats->Energy(),Stats->MaxEnergy(),Jade);
-    Row(102,TEXT("灵力"),Stats->Spirit(),Stats->Spirit(),SpiritBlue);
+    Row(102,TEXT("灵力"),Stats->Spirit(),Stats->SpiritLimit(),SpiritBlue);
 
     DrawRect(Ink,W-195*S,30*S,165*S,42*S);
     DrawRect(Gilt,W-33*S,30*S,3*S,42*S);
     Label(TEXT("试剑庭"),W-177*S,50*S,1.16f,Parchment);
-    Label(TEXT("演武"),W-49*S,51*S,.92f,Gilt,1);
-
+    const auto* Mode=GetWorld()->GetAuthGameMode<ALQGameMode>();
+    const auto State=Mode ? Mode->State() : ELQDuel::Training;
+    auto* Enemy=Mode ? Mode->Opponent() : nullptr;
+    Label(Enemy ? TEXT("对决") : TEXT("演武"),W-49*S,51*S,.92f,Gilt,1);
     bool bCanDrill = false;
     float Warning = -1;
+    auto Impact = [&](ULQCombatComponent* Victim, float X, float Y)
+    {
+        const float Since=Victim->SecondsSinceHit();
+        if (Since<.72f)
+        {
+            const float Pop=1.65f+.6f*FMath::Max(0.f,1-Since*6);
+            Label(FString::Printf(TEXT("-%.0f"),Victim->DamageTaken()),X+92*S,Y+(60-86*Since)*S,
+                Pop,Victim->DamageTaken()>40 ? Gilt : Parchment,.5f);
+        }
+        if (Since<.18f)
+        {
+            const float Progress=Since/.18f;
+            for (int I=0; I<10; ++I)
+            {
+                const float A=I*2.4f;
+                const float DX=FMath::Cos(A)*S, DY=FMath::Sin(A)*S;
+                const float Start=10+Progress*(45+I*2);
+                const float End=Start+(1-Progress)*(I%2?34:17);
+                DrawLine(X+Start*DX,Y+150*S+Start*DY,X+End*DX,Y+150*S+End*DY,I%2?Gilt:Parchment,2*S);
+            }
+        }
+    };
+    if (Enemy)
+    {
+        const auto* Foe=Enemy->Stats();
+        DrawRect(Ink,W*.5f-171*S,30*S,342*S,47*S);
+        Label(Enemy->Title(),W*.5f-156*S,48*S,1.15f,Parchment);
+        if (Enemy->Style()==ELQEnemyStyle::Armored)
+        {
+            Label(Foe->ArmorLeft()>0 ? FString::Printf(TEXT("护甲  %d"),Foe->ArmorLeft()) : FString(TEXT("破甲")),
+                W*.5f,48*S,1.f,Gilt,.5f);
+        }
+        Label(FString::Printf(TEXT("%.0f / %.0f"),Foe->Health(),Foe->MaxHealth()),W*.5f+156*S,48*S,1.f,Gilt,1);
+        Bar(W*.5f-156*S,64*S,312*S,6*S,Foe->Health()/Foe->MaxHealth(),Vermilion);
+        Warning=Enemy->Warning();
+        FVector2D Point;
+        if (PlayerOwner->ProjectWorldLocationToScreen(Enemy->GetActorLocation()+FVector(0,0,129),Point,true))
+        {
+            if (Hero->FocusTarget()==Enemy && State==ELQDuel::Active)
+            {
+                Diamond(Point.X,Point.Y,12*S,Ink);
+                Diamond(Point.X,Point.Y,10*S,Gilt);
+                Diamond(Point.X,Point.Y,5*S,Parchment);
+            }
+            Impact(Enemy->Stats(),Point.X,Point.Y);
+        }
+        if (State==ELQDuel::Victory || State==ELQDuel::Defeat)
+        {
+            const bool bWon=State==ELQDuel::Victory;
+            DrawRect(Ink,W*.5f-196*S,H*.27f-40*S,392*S,80*S);
+            DrawRect(bWon?Gilt:Vermilion,W*.5f-196*S,H*.27f-40*S,392*S,2*S);
+            Label(bWon?TEXT("挑战成功"):TEXT("战败"),W*.5f,H*.27f-10*S,1.86f,bWon?Gilt:Parchment,.5f);
+            Label(bWon?TEXT("即将返回试剑庭"):TEXT("即将在试剑庭复活"),W*.5f,H*.27f+19*S,1.f,Parchment,.5f);
+            return;
+        }
+    }
     for (TActorIterator<ALQTrainingDummy> It(GetWorld()); It; ++It)
     {
         auto* Dummy = *It;
+        if (Dummy->IsHidden()) { continue; }
         const bool bFocus = Hero->FocusTarget()==Dummy;
         const float Range = Hero->GetDistanceTo(Dummy);
         if (Range > 1800 && !bFocus) { continue; }
@@ -109,12 +170,7 @@ void ALQTrainingHUD::DrawHUD()
             Diamond(X,Y+25*S,9*S,Gilt);
             Diamond(X,Y+25*S,4*S,Parchment);
         }
-        if (Age<.72f)
-        {
-            const float Size = 1.65f+.6f*FMath::Max(0.f,1-Age*6);
-            Label(FString::Printf(TEXT("-%.0f"),Target->DamageTaken()),X+92*S,Y+(60-86*Age)*S,
-                Size,Target->DamageTaken()>40 ? Gilt : Parchment,.5f);
-        }
+        Impact(Target,X,Y);
     }
     if (Stats->Combo()>1)
     {
@@ -122,9 +178,9 @@ void ALQTrainingHUD::DrawHUD()
     }
     if (Warning>=0)
     {
-        DrawRect(Ink,W*.5f-104*S,H-164*S,208*S,45*S);
-        Label(TEXT("来袭"),W*.5f,H-149*S,1.1f,Parchment,.5f);
-        Bar(W*.5f-92*S,H-133*S,184*S,6*S,Warning,Warning>.79f ? Gilt : Vermilion);
+        DrawRect(Ink,W*.5f-104*S,H-104*S,208*S,45*S);
+        Label(TEXT("来袭"),W*.5f,H-89*S,1.1f,Parchment,.5f);
+        Bar(W*.5f-92*S,H-73*S,184*S,6*S,Warning,Warning>.79f ? Gilt : Vermilion);
     }
     else if (Stats->ResponseAge()<.8f || Stats->Health()<=0 || Stats->IsGuarding())
     {
@@ -141,13 +197,20 @@ void ALQTrainingHUD::DrawHUD()
             default: Message=FString::Printf(TEXT("受击    -%.0f"),Stats->DamageTaken()); break;
             }
         }
-        DrawRect(Ink,W*.5f-89*S,H-158*S,178*S,39*S);
-        Label(Message,W*.5f,H-139*S,1.3f,Gilt,.5f);
+        DrawRect(Ink,W*.5f-89*S,H-98*S,178*S,39*S);
+        Label(Message,W*.5f,H-79*S,1.3f,Gilt,.5f);
     }
     const FString Training = bCanDrill ? TEXT("F  引招     Ctrl  格挡 / 弹反     空格  闪避") :
         TEXT("WASD  移动     Shift  奔跑     空格  闪避     C  跳跃");
     DrawRect(Ink,30*S,H-82*S,366*S,51*S);
     DrawRect(Gilt,30*S,H-82*S,3*S,51*S);
     Label(TEXT("左键  轻击     右键  重击     中键  锁定     滚轮  切换"),46*S,H-68*S,.89f,Parchment);
-    Label(Training,46*S,H-45*S,.89f,bCanDrill ? Gilt : Parchment);
+    Label(Enemy ? TEXT("Ctrl  格挡 / 弹反     空格  闪避     C  跳跃") : Training,
+        46*S,H-45*S,.89f,bCanDrill ? Gilt : Parchment);
+    if (!Enemy)
+    {
+        DrawRect(Ink,W-390*S,H-82*S,360*S,51*S);
+        Label(TEXT("单人挑战"),W-372*S,H-68*S,.87f,Gilt);
+        Label(TEXT("T  执刃亡灵      Y  引魂术士      U  铁甲卫"),W-372*S,H-45*S,1.02f,Parchment);
+    }
 }
