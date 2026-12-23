@@ -1,0 +1,51 @@
+# 灵契 · ProjectLingQi
+
+原创 Windows 单机第三人称动作 RPG。玩家先独自作战，再召唤巨型守护灵、换控、合击与融合。当前为阶段 1 的**试剑庭源码工程**。完整需求见 [项目原文](PROJECT_BRIEF.md)，本轮结果见 [进度](PROGRESS.md) 和 [测试报告](TEST_REPORT.md)。
+
+## 首次启动
+
+当前电脑已部署 VS 2022 与 C++ 工具链。仍需安装 **UE 5.7 正式版**。本轮没有可玩的 exe。下面是引擎到位后的流程。
+
+1. 打开 Epic Games Launcher，登录自己的账号，在「虚幻引擎 → 库」中点版本旁的加号。选择 5.7 的正式补丁版，查看并自行确认相应协议。建议安装目录 `E:\EpicGames\UE_5.7`。保留引擎核心和 Windows 所需组件，首轮无需额外平台与编辑器调试符号。参见 [Epic 安装指引](https://dev.epicgames.com/documentation/en-us/unreal-engine/install-unreal-engine)。
+2. 在本目录双击 `StartLingQi.cmd`。它先调用项目构建脚本，构建通过后以 1280×720 窗口启动开发版。首次加载需等待着色器编译。关闭 UE 窗口后再重新构建。没有独立发行包时需要安装引擎。
+3. 若要查看源码和编辑场景，使用下方 `Editor` 命令。地图使用引擎自带 Entry 作为空底图，进入 Play 时才生成测试庭院。编辑器静止视图可能为空。不要直接修改引擎地图。
+
+## 试剑庭按键与路线
+
+| 输入 | 设计动作 |
+|---|---|
+| WASD | 按镜头朝向移动，支持斜向 |
+| 移动鼠标 | 转动越肩镜头 |
+| 按住左 Shift 并移动 | 跑动，视野略微放宽 |
+| C | 落地后跳跃 |
+| 空格 | 沿输入方向翻滚，无方向时向镜头后方撤步 |
+| Alt + F4 | 关闭独立游戏窗口 |
+
+进入后面朝门洞直行。左侧用助跑跳过矮栏，右侧步行登上五级台阶，沿中轴跑向远墙并向墙闪避。最后贴墙旋转视角，检查弹簧臂是否缩回。输入与镜头仍待实机确认。测试场暂未加入敌人与守护灵。按键名在 `Config/DefaultInput.ini`，速度和镜头参数在 `Config/DefaultGame.ini`。编辑配置后重启。
+
+## 开发命令
+
+建议使用 VS 2022 17.14，安装 C++ 游戏与桌面开发、MSVC v143 和 Windows SDK。本轮使用的版本见 [环境记录](Docs/ENVIRONMENT.md)。[Epic 的 UE 5.7 工具链说明](https://dev.epicgames.com/documentation/en-us/unreal-engine/setting-up-visual-studio-development-environment-for-cplusplus-projects-in-unreal-engine?application_version=5.7) 可用于新机器核对。
+
+从工程根目录打开 PowerShell 7 执行下列独立命令。若使用系统 Windows PowerShell 5.1，按 `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Tools\LingQi.ps1 Check` 调用，只影响本次进程。自定义引擎目录可用 `-EngineRoot` 指向包含 Engine 的文件夹。
+
+```powershell
+python .\Tools\verify.py
+.\Tools\LingQi.ps1 Check
+.\Tools\LingQi.ps1 Generate
+.\Tools\LingQi.ps1 Build
+.\Tools\LingQi.ps1 Smoke
+.\Tools\LingQi.ps1 Play
+.\Tools\LingQi.ps1 Editor
+.\Tools\LingQi.ps1 Package
+```
+
+- `verify.py` 使用 Python 3.11 和 MSVC 或 GCC 验证配置、移动规则与关卡几何，不加载 UE。可用 `--compiler both` 进行双编译器回归。
+- `Check` 核对 VS、SDK、引擎文件与基础资源。`Generate` 生成可选 VS 工程文件。`Build` 编译 Win64 Development Editor，限制同时执行的编译动作数为 2。
+- `Smoke` 构建后以无渲染模式运行自动测试。`Play` 和 `Editor` 先尝试构建再打开游戏或编辑器。日志见 `Saved/Logs`。
+- `Package` 将先构建并验证引擎内测试，随后调用 [RunUAT BuildCookRun](https://dev.epicgames.com/documentation/en-us/unreal-engine/build-operations-cooking-packaging-deploying-and-running-projects-in-unreal-engine) 烹饪并归档 Win64 Development 版本到 `Packaging/<时间戳>`，复测内部游戏二进制。打包后仍须双击归档中的启动程序，检查有画面的独立流程。发布前保留整个打包目录。
+- Git 仅在本地管理。新增大型模型、资产或音频前确认 `git lfs status`。不要提交 Saved、编译产物和引擎缓存。
+
+## 项目导航
+
+[接手规则](AGENTS.md) · [玩法设计](GAME_DESIGN.md) · [技术设计](TECHNICAL_DESIGN.md) · [开发计划](DEVELOPMENT_PLAN.md) · [资源清单](ASSET_REQUIREMENTS.md) · [问题跟踪](KNOWN_ISSUES.md) · [变更记录](CHANGELOG.md)
