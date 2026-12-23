@@ -1,14 +1,9 @@
 # 已知问题与处理记录
 
-## P0 · 尚未检测到 UE 5.7
+## P1 · 手动体验和扩展回归
 
-- 复现方式为 `.\Tools\LingQi.ps1 Check`、`Build`、`Smoke` 或双击 `StartLingQi.cmd`，本次均在引擎探测处停止，退出 1。日志为 `Saved\Logs\*-failed.log`。
-- 已排除 VS 和 SDK 缺失。Launcher 已安装，未检出引擎清单及对应引擎目录。Epic 登录、许可、引擎下载和验证尚需完成。引擎若位于自定义目录，可执行 `.\Tools\LingQi.ps1 Check -EngineRoot '实际目录'`。目录应直接包含 Engine。
-- 先检查引擎与基础资产，再构建、自动测试、开窗测试。未调用 UBT 之前不要将该问题记为 C++ 语法错误。后续首个编译错误查 `Saved\Logs\*-EditorBuild.log` 和 `%LOCALAPPDATA%\UnrealBuildTool\Log.txt`。
-
-## P1 · 真实运行待验收
-
-- 仅内置 Entry 地图在进入游戏时生成灰盒。编辑器视口停在空地图时需要按 Play。尚未验证 UE 5.7 的默认地图、材质 Color 参数、鼠标 Y 方向、翻滚根运动、前后台切换、相机碰撞、模型接地和动态光照。
+- 自动输入覆盖移动、跳跃、翻滚、双轴镜头与贴墙恢复。未手动检查实体鼠标方向、前后台切换与键位冲突。编辑器打开 Entry 后需按 Play 才会生成庭院。
+- D3D12 启动提示两个 VisionOS 编辑器图标缺失。Windows 运行、截图与测试已通过，没有为此增加其他平台组件。
 - 使用 [实机清单](TEST_REPORT.md) 执行回归。失败时保留 `Saved\Logs` 与 `Saved\Crashes`。禁止用移除测试、绕过碰撞或伪造资产修复。
 - 当前没有独立游戏包、正式蓝图资产、骨骼资源、音频或后续战斗系统，暂不进行性能承诺。
 
@@ -17,6 +12,10 @@
 启动器曾记录 `FixLauncherInstallDirectoryPermissions` 返回 5，发生于修改目录访问控制时。在 E:\EpicGames 以当前用户新建临时文件并写入 1 字节成功，关闭后确认无遗留。没有调整系统权限。暂无证据表明该条日志会阻塞引擎下载。若启动器实际报错，按错误码重新诊断，先查 `%LOCALAPPDATA%\EpicGamesLauncher\Saved\Logs` 中对应时间的安装事件，注意日志隐私。
 
 ## 已解决
+
+- Epic 登录后引擎列表为空。用启动器自身设置恢复安装入口，核对 UE 5.7.4 清单、路径与实际加载。
+- 首次编译 C1083。已在模块添加私有头文件根路径，UHT、UBT、游戏运行均通过。
+- Mouse2D 默认再乘 0.07，导致视角迟缓。覆盖二维轴灵敏度后实测 100 单位对应 15 度。
 
 - VS 首次安装报 1618，日志指向另一个 Windows Installer 任务。等 Epic 更新结束后重试，安装最终返回 0。
 - Python 将带引号的 cmd 命令再次转义，vcvars64.bat 路径被误解析。改为在 Saved\Checks 写入固定的临时编译命令文件，MSVC 回归通过。

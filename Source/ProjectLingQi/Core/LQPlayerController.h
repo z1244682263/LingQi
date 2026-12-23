@@ -17,6 +17,9 @@ protected:
     virtual void SetupInputComponent() override;
     virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+#if !UE_BUILD_SHIPPING
+    virtual void ProcessPlayerInput(const float DeltaTime, const bool bGamePaused) override;
+#endif
     virtual void PostProcessInput(const float DeltaTime, const bool bGamePaused) override;
 
 private:

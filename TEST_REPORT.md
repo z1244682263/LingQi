@@ -2,7 +2,16 @@
 
 ## 结论
 
-阶段 0 已完成。阶段 1 通过独立规则与配置检查，UE 首次构建停在前置检查，未执行 UE 游戏代码。零帧率样本，无可启动游戏包。环境详见 [环境记录](Docs/ENVIRONMENT.md)，完整双编译器标准输出见 [离线报告](Docs/PortableChecks.txt)。
+阶段 1 的编译和引擎内验收通过。环境详见 [环境记录](Docs/ENVIRONMENT.md)，独立规则见 [离线报告](Docs/PortableChecks.txt)。
+
+## 引擎安装后复验
+
+- Epic 清单的 bIsIncompleteInstall 为 false。Check 返回 0，Build 首次报 C1083，添加模块私有 include 根路径后重新编译通过，产物为 Binaries/Win64/UnrealEditor-ProjectLingQi.dll。
+- Smoke 用固定 60 Hz 检查生成、四面墙相机射线、行走、奔跑、跳落、翻滚、撞墙、变向、镜头实际位置与 Enhanced Input。初版模拟左移时正贴 +X 墙，故脚本失败。修正路线，朝 +Y 时先按 D 离开墙壁再 A 折返。原始位移与碰撞要求保留。
+- 复测模拟 WASD、Shift、C、同帧 D 与空格、鼠标 XY。横移 100 单位的视角变化从 1.05° 调到 15°，纵向 40 单位对应 -6°。相机遮挡时 X=2386，墙内沿 X=2400，转向后恢复纵向距离 355.78 厘米。
+- 无渲染日志 20261223-211749-000-UnrealEditor-Cmd-Smoke.log 和 D3D12 日志 20261223-211956-123-Render.log 均有 LQ_SMOKE PASS、退出 0。图形回归用 UnrealEditor.exe 加工程路径、-game -windowed -ResX=1280 -ResY=720 -RenderOffscreen -LingQiSmoke -UseFixedTimeStep -FPS=60。RTX 4060 确认显示了角色、披巾、门洞、红柱、灯、台阶和地面。两条 VisionOS 图标警告未阻止 Win64 运行。固定步长不能用于报告实际帧率。
+
+## 初次安装前的基线（历史）
 
 | 实际操作 | 结果 | 能证明的内容 |
 |---|---|---|
@@ -37,10 +46,10 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Tools\LingQi.ps1
 3. 系统 Windows PowerShell 5.1 最初拒绝脚本。仅在子进程指定 RemoteSigned，复测已执行到引擎检查，未修改系统级策略。
 4. 引擎检查的失败记录在 Saved\Logs\*-failed.log。验证开发包之前不运行烹饪，未调用 RunUAT。
 
-## 引擎就绪后逐项回归
+## 回归清单
 
-- [ ] 核对基础材质、形状、地图、UHT/UBT/UAT 和引擎版本，执行 Development Editor 构建并保留日志。
-- [ ] 运行 Smoke。要求当前日志含 LQ_SMOKE PASS，退出 0，无失败标志、断言或崩溃。看各阶段位置，核对出生、映射、相机探针、四向墙体射线、行走、加速、跳落、自由翻滚、跑动撞墙和转向。
+- [x] 核对基础材质、形状、地图、UHT/UBT/UAT 和引擎版本，执行 Development Editor 构建并保留日志。
+- [x] 运行 Smoke。要求当前日志含 LQ_SMOKE PASS，退出 0，无失败标志、断言或崩溃。看各阶段位置，核对出生、映射、相机探针、四向墙体射线、行走、加速、跳落、自由翻滚、跑动撞墙和转向。
 - [ ] 开窗确认角色、面甲、披巾、石阶、矮栏、灯光和门洞可见，脚底接地。检查镜头俯仰、转圈、碰墙缩回及恢复，确认鼠标方向。
 - [ ] 实体键盘逐个确认 WASD、反向同时按、斜向、Shift、C、空格、空中重复输入、无方向后撤、同帧方向与闪避、长按不连发、切出再回来不卡键。
 - [ ] 重复撞击边墙和柱子，急停、斜向翻滚、跑跳越栏、逐级步行和平台落地。不得穿墙、掉出地面或永久失控。

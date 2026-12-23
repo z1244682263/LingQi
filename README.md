@@ -1,12 +1,12 @@
 # 灵契 · ProjectLingQi
 
-原创 Windows 单机第三人称动作 RPG。玩家先独自作战，再召唤巨型守护灵、换控、合击与融合。当前为阶段 1 的**试剑庭源码工程**。完整需求见 [项目原文](PROJECT_BRIEF.md)，本轮结果见 [进度](PROGRESS.md) 和 [测试报告](TEST_REPORT.md)。
+原创 Windows 单机第三人称动作 RPG。玩家先独自作战，再召唤巨型守护灵、换控、合击与融合。当前为阶段 1 的**试剑庭原型**。完整需求见 [项目原文](PROJECT_BRIEF.md)，本轮结果见 [进度](PROGRESS.md) 和 [测试报告](TEST_REPORT.md)。
 
 ## 首次启动
 
-当前电脑已部署 VS 2022 与 C++ 工具链。仍需安装 **UE 5.7 正式版**。本轮没有可玩的 exe。下面是引擎到位后的流程。
+当前电脑已安装 UE 5.7.4、VS 2022 与 Windows SDK。如需在新电脑部署，参考 [环境记录](Docs/ENVIRONMENT.md) 与 [Epic 安装指引](https://dev.epicgames.com/documentation/en-us/unreal-engine/install-unreal-engine)。
 
-1. 打开 Epic Games Launcher，登录自己的账号，在「虚幻引擎 → 库」中点版本旁的加号。选择 5.7 的正式补丁版，查看并自行确认相应协议。建议安装目录 `E:\EpicGames\UE_5.7`。保留引擎核心和 Windows 所需组件，首轮无需额外平台与编辑器调试符号。参见 [Epic 安装指引](https://dev.epicgames.com/documentation/en-us/unreal-engine/install-unreal-engine)。
+1. 打开本工程所在文件夹，确认没有已运行的同一游戏实例。
 2. 在本目录双击 `StartLingQi.cmd`。它先调用项目构建脚本，构建通过后以 1280×720 窗口启动开发版。首次加载需等待着色器编译。关闭 UE 窗口后再重新构建。没有独立发行包时需要安装引擎。
 3. 若要查看源码和编辑场景，使用下方 `Editor` 命令。地图使用引擎自带 Entry 作为空底图，进入 Play 时才生成测试庭院。编辑器静止视图可能为空。不要直接修改引擎地图。
 
@@ -21,7 +21,7 @@
 | 空格 | 沿输入方向翻滚，无方向时向镜头后方撤步 |
 | Alt + F4 | 关闭独立游戏窗口 |
 
-进入后面朝门洞直行。左侧用助跑跳过矮栏，右侧步行登上五级台阶，沿中轴跑向远墙并向墙闪避。最后贴墙旋转视角，检查弹簧臂是否缩回。输入与镜头仍待实机确认。测试场暂未加入敌人与守护灵。按键名在 `Config/DefaultInput.ini`，速度和镜头参数在 `Config/DefaultGame.ini`。编辑配置后重启。
+进入后面朝门洞直行。左侧用助跑跳过矮栏，右侧步行登上五级台阶，沿中轴跑向远墙并向墙闪避。最后贴墙旋转视角，检查弹簧臂是否缩回。已通过引擎内模拟输入，实体键鼠手感待体验。测试场暂未加入敌人与守护灵。按键名在 `Config/DefaultInput.ini`，速度和镜头参数在 `Config/DefaultGame.ini`。编辑配置后重启。
 
 ## 开发命令
 

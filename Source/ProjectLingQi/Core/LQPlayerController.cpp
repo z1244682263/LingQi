@@ -95,6 +95,17 @@ void ALQPlayerController::OnLook(const FInputActionValue& Input)
     AddPitchInput(-Mouse.Y * LookSensitivity);
 }
 
+#if !UE_BUILD_SHIPPING
+void ALQPlayerController::ProcessPlayerInput(const float DeltaTime, const bool bGamePaused)
+{
+    if (Smoke.UsingBindings())
+    {
+        Smoke.Inject(*this, {ForwardKey, BackKey, LeftKey, RightKey, RunKey, JumpKey, DodgeKey});
+    }
+    Super::ProcessPlayerInput(DeltaTime, bGamePaused);
+}
+#endif
+
 void ALQPlayerController::PostProcessInput(const float DeltaTime, const bool bGamePaused)
 {
     Super::PostProcessInput(DeltaTime, bGamePaused);
@@ -105,7 +116,7 @@ void ALQPlayerController::PostProcessInput(const float DeltaTime, const bool bGa
         auto* System = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer());
         Smoke.Advance(DeltaTime, *this, Cast<ALQHero>(GetPawn()),
             System && OnFoot && System->HasMappingContext(OnFoot));
-        return;
+        if (!Smoke.UsingBindings()) { return; }
     }
 #endif
     // 同帧先合并方向，再做动作仲裁，避免按键绑定顺序改变闪避方向。

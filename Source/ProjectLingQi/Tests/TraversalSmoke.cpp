@@ -11,6 +11,33 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "HAL/PlatformMisc.h"
+#include "InputKeyEventArgs.h"
+
+// 仅给本次测试的玩家控制器投送事件，不向系统桌面发送按键。
+void FLQTraversalSmoke::Inject(APlayerController& Controller, const FKeysToTest& Keys)
+{
+    ++InputFrame;
+    auto Hold = [&](FName Name, int32 Start, int32 Stop)
+    {
+        if (InputFrame != Start && InputFrame != Stop) { return; }
+        const bool bPress = InputFrame == Start;
+        Controller.InputKey(FInputKeyEventArgs::CreateSimulated(
+            FKey(Name), bPress ? IE_Pressed : IE_Released, bPress ? 1.f : 0.f));
+    };
+    Hold(Keys.Forward, 1, 61);
+    Hold(Keys.Run, 31, 61);
+    Hold(Keys.Back, 75, 105);
+    Hold(Keys.Right, 120, 150);
+    Hold(Keys.Left, 165, 180);
+    Hold(Keys.Jump, 195, 197);
+    Hold(Keys.Right, 270, 271);
+    Hold(Keys.Dodge, 270, 273);
+    if (InputFrame == 330)
+    {
+        Controller.InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::MouseX, IE_Axis, 100.f, 1));
+        Controller.InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::MouseY, IE_Axis, 40.f, 1));
+    }
+}
 
 void FLQTraversalSmoke::Finish(bool bPass, const TCHAR* Detail)
 {
@@ -125,6 +152,18 @@ void FLQTraversalSmoke::Advance(float Delta, APlayerController& Controller, ALQH
         {
             if (!bGrounded || FMath::Abs(Position.X-(LingQi::EdgeX-LingQi::Radius))>5)
             { return Finish(false, TEXT("Wall stop")); }
+            Controller.SetControlRotation(FRotator(-12,180,0));
+            Next(EPhase::Camera);
+        }
+        break;
+    case EPhase::Camera:
+        if (Elapsed > .25f)
+        {
+            const auto* Camera = Hero->FindComponentByClass<UCameraComponent>();
+            const double LensX = Camera->GetComponentLocation().X;
+            UE_LOG(LogTemp, Display, TEXT("LQ_CAMERA occluded lens X=%.2f"), LensX);
+            if (LensX >= LingQi::EdgeX || LensX < Position.X-10)
+            { return Finish(false, TEXT("Camera failed to retract at wall")); }
             Controller.SetControlRotation(FRotator(-12,90,0));
             Next(EPhase::Strafe);
         }
@@ -133,9 +172,51 @@ void FLQTraversalSmoke::Advance(float Delta, APlayerController& Controller, ALQH
         Hero->Drive(Forward, false, false, false);
         if (Elapsed > .8f)
         {
-            return Finish(Position.Y>140 && bGrounded, TEXT("Camera-relative movement after wall impact"));
+            if (Position.Y<=140 || !bGrounded)
+            { return Finish(false, TEXT("Camera-relative movement after wall impact")); }
+            const double ArmY = Position.Y - Hero->FindComponentByClass<UCameraComponent>()->GetComponentLocation().Y;
+            UE_LOG(LogTemp, Display, TEXT("LQ_CAMERA recovered distance=%.2f"), ArmY);
+            if (ArmY < 300) { return Finish(false, TEXT("Camera failed to recover")); }
+            Checkpoint = Position;
+            bSawRoll = false;
+            PeakZ = FloorZ;
+            Next(EPhase::Bindings);
         }
         break;
+    case EPhase::Bindings:
+    {
+        // 固定 60 Hz。视角朝 +Y，向右为 -X，先远离 +X 墙。由正常输入流程驱动角色。
+        const FVector Offset = Position - Checkpoint;
+        if (InputFrame == 31 || InputFrame == 61 || InputFrame == 75 ||
+            InputFrame == 120 || InputFrame == 165 || InputFrame == 195 || InputFrame == 325)
+        {
+            UE_LOG(LogTemp, Display, TEXT("LQ_INPUT frame=%d offset=%s"), InputFrame, *Offset.ToString());
+            Checkpoint = Position;
+        }
+        if (InputFrame == 31 && Offset.Y < 100) { return Finish(false, TEXT("Forward key")); }
+        if (InputFrame == 61 && Offset.Y < 245) { return Finish(false, TEXT("Run modifier")); }
+        if (InputFrame == 120 && Offset.Y > -100) { return Finish(false, TEXT("Back key")); }
+        if (InputFrame == 165 && Offset.X > -100) { return Finish(false, TEXT("Right key")); }
+        if (InputFrame == 195 && Offset.X < 45) { return Finish(false, TEXT("Left key")); }
+        if (InputFrame >= 195 && InputFrame < 270) { PeakZ = FMath::Max(PeakZ, Position.Z); }
+        if (InputFrame == 270 && (!bGrounded || PeakZ < FloorZ+60))
+        { return Finish(false, TEXT("Jump key or landing")); }
+        bSawRoll |= Hero->IsDodging();
+        if (InputFrame == 325)
+        {
+            if (!bSawRoll || Hero->IsDodging() || Offset.X > -280 || FMath::Abs(Offset.Y)>10)
+            { return Finish(false, TEXT("Same-frame right and dodge keys")); }
+            ViewBefore = Controller.GetControlRotation();
+        }
+        if (InputFrame == 340)
+        {
+            const FRotator Change = (Controller.GetControlRotation() - ViewBefore).GetNormalized();
+            UE_LOG(LogTemp, Display, TEXT("LQ_INPUT mouse yaw=%.3f pitch=%.3f"), Change.Yaw, Change.Pitch);
+            return Finish(Change.Yaw > 0.01 && FMath::Abs(Change.Pitch) > 0.01,
+                TEXT("Traversal, collision, Enhanced Input movement and camera"));
+        }
+        break;
+    }
     case EPhase::Done:
         break;
     }

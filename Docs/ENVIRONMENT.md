@@ -13,8 +13,8 @@
 | 工作目录 | `E:\codex\2026-12-23\new-chat-2`。原有空的 work、outputs，无工程和仓库 |
 | 唯一工程目录 | `E:\codex\2026-12-23\new-chat-2\outputs\ProjectLingQi`。外部 `E:\GameDev\ProjectLingQi` 初查为空，未写入该目录 |
 | Epic 启动器 | 初始未检出，经用户同意安装，签名有效，MSI 退出 0。更新后程序版本 20.3.13-0+UE5，路径 `E:\EpicGames\Launcher\Portal\Binaries\Win64\EpicGamesLauncher.exe` |
-| UE5 | 初始未检出。计划 5.7 正式版，建议 `E:\EpicGames\UE_5.7`。未确认任何已安装的引擎路径和实际版本 |
-| 构建与资产 | UHT、UBT、UAT、UE 模板及基础几何资产暂不可验证。待 Epic 下载完成后重新核对 |
+| UE5 | 已通过 Epic 安装 5.7.4，CL 51494982，`E:\EpicGames\UE_5.7`，清单完整。安装大小 28,204,763,154 字节，含模板及引擎源码 |
+| 构建与资产 | 随附 .NET 8.0.412、UHT 与 UBT 已用于实际编译。核对了 RunUAT、第三人称模板、Entry、Cube、Sphere 和 BasicShapeMaterial，已运行 D3D12 游戏 |
 | Visual Studio | 初始未检出。经同意安装 Community 2022 17.14.47，17.14.38010.16，`E:\VS2022\Community`。共享与包缓存目录为同级 Shared、Cache |
 | 工作负载 | vswhere 同时查得 NativeGame、NativeDesktop、VC.Tools.x86.x64、Windows11SDK.26100。安装记录含 UE IDE 支持和调试工具。安装器最终返回 0，isComplete 和 isLaunchable 为真，isRebootRequired 为假 |
 | MSVC | v143，cl.exe 产品版本 14.44.35230.0。工具目录 `E:\VS2022\Community\VC\Tools\MSVC\14.44.35207`，成功编译并运行 x64 检查 |
@@ -25,6 +25,6 @@
 
 ## 安装依据与限制
 
-[官方引擎流程](https://dev.epicgames.com/documentation/en-us/unreal-engine/install-unreal-engine) 要求使用 Epic 账号登录并处理许可。用户已批准安装，实际登录与协议选择由本人完成。引擎未下载时不要填写虚构的安装路径。VS 版本选取依据为 [Epic 5.7 兼容表](https://dev.epicgames.com/documentation/en-us/unreal-engine/setting-up-visual-studio-development-environment-for-cplusplus-projects-in-unreal-engine?application_version=5.7)，组件和路径参数见 Microsoft 的 [工作负载清单](https://learn.microsoft.com/en-us/visualstudio/install/workload-component-id-vs-community?view=vs-2022) 与 [安装参数](https://learn.microsoft.com/en-us/visualstudio/install/use-command-line-parameters-to-install-visual-studio?view=vs-2022)。
+[官方引擎流程](https://dev.epicgames.com/documentation/en-us/unreal-engine/install-unreal-engine) 要求使用 Epic 账号登录并处理许可。用户已批准安装，实际登录与协议选择由本人完成。安装时短暂隐藏游戏库并重启启动器，安装后已还原游戏库及最小化到托盘选项。默认安装位置改为 E:\EpicGames。未领取商品。VS 版本选取依据为 [Epic 5.7 兼容表](https://dev.epicgames.com/documentation/en-us/unreal-engine/setting-up-visual-studio-development-environment-for-cplusplus-projects-in-unreal-engine?application_version=5.7)，组件和路径参数见 Microsoft 的 [工作负载清单](https://learn.microsoft.com/en-us/visualstudio/install/workload-component-id-vs-community?view=vs-2022) 与 [安装参数](https://learn.microsoft.com/en-us/visualstudio/install/use-command-line-parameters-to-install-visual-studio?view=vs-2022)。
 
 开发首轮先用双并行编译、720p 开窗、无渲染物理检查，再做 1080p 负载测试。当前没有实际 GPU 帧时、帧率、着色器编译耗时或烹饪性能结论。
