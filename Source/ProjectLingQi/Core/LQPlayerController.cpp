@@ -1,6 +1,10 @@
 #include "Core/LQPlayerController.h"
 
 #include "Characters/LQHero.h"
+#include "Combat/LQCombatComponent.h"
+#include "World/LQTrainingDummy.h"
+#include "EngineUtils.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Camera/PlayerCameraManager.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
@@ -51,6 +55,21 @@ void ALQPlayerController::SetupInputComponent()
     Input->BindAction(Run, ETriggerEvent::Triggered, this, &ThisClass::OnRun);
     Input->BindAction(Jump, ETriggerEvent::Started, this, &ThisClass::OnJumpPressed);
     Input->BindAction(Dodge, ETriggerEvent::Started, this, &ThisClass::OnDodgePressed);
+    auto Button = [&](FName Key, void (ALQPlayerController::*Callback)())
+    {
+        auto* Item = Action(EInputActionValueType::Boolean);
+        OnFoot->MapKey(Item,FKey(Key));
+        Input->BindAction(Item,ETriggerEvent::Started,this,Callback);
+    };
+    Button(LightKey,&ThisClass::OnLight);
+    Button(HeavyKey,&ThisClass::OnHeavy);
+    Button(LockKey,&ThisClass::OnLock);
+    Button(NextKey,&ThisClass::OnNext);
+    Button(PreviousKey,&ThisClass::OnPrevious);
+    Button(InteractKey,&ThisClass::OnInteract);
+    auto* Guard = Action(EInputActionValueType::Boolean);
+    OnFoot->MapKey(Guard,FKey(GuardKey));
+    Input->BindAction(Guard,ETriggerEvent::Triggered,this,&ThisClass::OnGuard);
 }
 
 void ALQPlayerController::BeginPlay()
@@ -90,14 +109,73 @@ void ALQPlayerController::OnMove(const FInputActionValue& Input)
 
 void ALQPlayerController::OnLook(const FInputActionValue& Input)
 {
+    if (const auto* Hero = Cast<ALQHero>(GetPawn()); Hero && Hero->FocusTarget()) { return; }
     const FVector2D Mouse = Input.Get<FVector2D>();
     AddYawInput(Mouse.X * LookSensitivity);
     AddPitchInput(-Mouse.Y * LookSensitivity);
 }
 
+void ALQPlayerController::UpdateAim(ALQHero& Hero, float Delta)
+{
+    auto* Current = Cast<ALQTrainingDummy>(Hero.FocusTarget());
+    if (!bToggle && !bInteract && !Current) { return; }
+    auto Visible = [&](ALQTrainingDummy* Dummy)
+    {
+        if (Dummy->Stats()->Health()<=0 || Hero.GetDistanceTo(Dummy)>LockRange) { return false; }
+        FCollisionQueryParams Query(SCENE_QUERY_STAT(LingQiFocus),false,&Hero);
+        Query.AddIgnoredActor(Dummy);
+        return !GetWorld()->LineTraceTestByChannel(Hero.GetActorLocation(),Dummy->GetActorLocation(),ECC_Visibility,Query);
+    };
+    if (Current && !Visible(Current)) { Current = nullptr; }
+    if (bToggle && Current) { Current = nullptr; }
+    else if (bToggle || (Cycle && Current) || bInteract)
+    {
+        TArray<ALQTrainingDummy*> Options;
+        for (TActorIterator<ALQTrainingDummy> It(GetWorld()); It; ++It)
+        {
+            if (Visible(*It)) { Options.Add(*It); }
+        }
+        Options.Sort([&](const ALQTrainingDummy& A,const ALQTrainingDummy& B)
+        {
+            return (A.GetActorLocation()-Hero.GetActorLocation()).Rotation().Yaw <
+                   (B.GetActorLocation()-Hero.GetActorLocation()).Rotation().Yaw;
+        });
+        if (Current && Cycle && Options.Num())
+        {
+            Current = Options[(Options.IndexOfByKey(Current)+Cycle+Options.Num())%Options.Num()];
+        }
+        ALQTrainingDummy* Best = nullptr;
+        double Score = -1.e9;
+        for (auto* Dummy : Options)
+        {
+            const FVector Dir = Dummy->GetActorLocation()-Hero.GetActorLocation();
+            const double Dot = FVector::DotProduct(Dir.GetSafeNormal2D(),GetControlRotation().Vector().GetSafeNormal2D());
+            const double Candidate = Dot - Dir.Size2D()/LockRange;
+            if (Candidate>Score && (Dot>0 || bInteract))
+            { Best=Dummy; Score=Candidate; }
+        }
+        if (bToggle) { Current=Best; }
+        if (bInteract)
+        {
+            if (auto* Partner = Current ? Current : Best) { Partner->Challenge(&Hero); }
+        }
+    }
+    Hero.SetTarget(Current);
+    if (Current)
+    {
+        const double Yaw = (Current->GetActorLocation()-Hero.GetActorLocation()).Rotation().Yaw;
+        SetControlRotation(FMath::RInterpTo(GetControlRotation(),FRotator(-18,Yaw,0),Delta,12.f));
+    }
+}
+
 #if !UE_BUILD_SHIPPING
 void ALQPlayerController::ProcessPlayerInput(const float DeltaTime, const bool bGamePaused)
 {
+    static const bool bCombatSmoke = FParse::Param(FCommandLine::Get(),TEXT("LingQiCombat"));
+    if (bCombatSmoke && IsLocalController())
+    {
+        CombatSmoke.Step(*this, {ForwardKey,LightKey,HeavyKey,LockKey,NextKey,PreviousKey,InteractKey,GuardKey,DodgeKey});
+    }
     if (Smoke.UsingBindings())
     {
         Smoke.Inject(*this, {ForwardKey, BackKey, LeftKey, RightKey, RunKey, JumpKey, DodgeKey});
@@ -124,9 +202,15 @@ void ALQPlayerController::PostProcessInput(const float DeltaTime, const bool bGa
     {
         if (auto* Hero = Cast<ALQHero>(GetPawn()))
         {
+            UpdateAim(*Hero,DeltaTime);
+            Hero->Stats()->Guard(bGuardHeld && !Hero->IsDodging() && Hero->GetCharacterMovement()->IsMovingOnGround());
+            if ((bLightEdge || bHeavyEdge) && !bDodgeEdge && !bGuardHeld) { Hero->Attack(bHeavyEdge); }
             Hero->Drive(Axes, bRunHeld, bJumpEdge, bDodgeEdge);
         }
     }
     Axes = FVector2D::ZeroVector;
     bRunHeld = bJumpEdge = bDodgeEdge = false;
+    bLightEdge = bHeavyEdge = false;
+    bGuardHeld = bToggle = bInteract = false;
+    Cycle = 0;
 }

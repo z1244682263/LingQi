@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
 #include "Tests/TraversalSmoke.h"
+#include "Tests/CombatSmoke.h"
 #include "LQPlayerController.generated.h"
 
 class UInputMappingContext;
@@ -41,17 +42,39 @@ private:
     UPROPERTY(Config)
     FName DodgeKey = TEXT("SpaceBar");
     UPROPERTY(Config)
+    FName LightKey = TEXT("LeftMouseButton");
+    UPROPERTY(Config)
+    FName HeavyKey = TEXT("RightMouseButton");
+    UPROPERTY(Config) FName GuardKey = TEXT("LeftControl");
+    UPROPERTY(Config) FName LockKey = TEXT("MiddleMouseButton");
+    UPROPERTY(Config) FName NextKey = TEXT("MouseScrollDown");
+    UPROPERTY(Config) FName PreviousKey = TEXT("MouseScrollUp");
+    UPROPERTY(Config) FName InteractKey = TEXT("F");
+    UPROPERTY(Config) float LockRange = 1500.f;
+    UPROPERTY(Config)
     float LookSensitivity = .15f;
 
     FLQTraversalSmoke Smoke;
+    FLQCombatSmoke CombatSmoke;
     FVector2D Axes = FVector2D::ZeroVector;
     bool bRunHeld = false;
     bool bJumpEdge = false;
     bool bDodgeEdge = false;
+    bool bLightEdge = false, bHeavyEdge = false;
+    bool bGuardHeld = false, bToggle = false, bInteract = false;
+    int32 Cycle = 0;
+    void UpdateAim(class ALQHero& Hero, float Delta);
 
     void OnMove(const FInputActionValue& Input);
     void OnLook(const FInputActionValue& Input);
     void OnRun() { bRunHeld = true; }
     void OnJumpPressed() { bJumpEdge = true; }
     void OnDodgePressed() { bDodgeEdge = true; }
+    void OnLight() { bLightEdge = true; }
+    void OnHeavy() { bHeavyEdge = true; }
+    void OnGuard() { bGuardHeld = true; }
+    void OnLock() { bToggle = true; }
+    void OnNext() { Cycle = 1; }
+    void OnPrevious() { Cycle = -1; }
+    void OnInteract() { bInteract = true; }
 };

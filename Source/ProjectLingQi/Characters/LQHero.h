@@ -8,6 +8,7 @@
 class UCameraComponent;
 class USpringArmComponent;
 class ULQTrainingAvatar;
+class ULQCombatComponent;
 
 UCLASS(Config=Game, Blueprintable)
 class PROJECTLINGQI_API ALQHero : public ACharacter
@@ -20,6 +21,10 @@ public:
     virtual void UnPossessed() override;
 
     void Drive(const FVector2D& Axes, bool bRun, bool bJump, bool bDodge);
+    void Attack(bool bHeavy);
+    void SetTarget(AActor* Target) { Locked = Target; }
+    AActor* FocusTarget() const { return Locked.Get(); }
+    ULQCombatComponent* Stats() const { return Combat; }
 
     UFUNCTION(BlueprintPure, Category="Traversal")
     bool IsDodging() const;
@@ -33,6 +38,8 @@ protected:
     TObjectPtr<UCameraComponent> ViewCamera;
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Visual")
     TObjectPtr<ULQTrainingAvatar> Avatar;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Combat")
+    TObjectPtr<ULQCombatComponent> Combat;
     UPROPERTY(EditDefaultsOnly, Category="Visual")
     bool bUseTrainingAvatar = true;
 
@@ -56,6 +63,7 @@ protected:
     float RunningFov = 87.f;
 
 private:
+    TWeakObjectPtr<AActor> Locked;
     LingQi::FTraversal Traversal;
     bool bRunning = false;
     void StartRoll(const FVector& Direction);

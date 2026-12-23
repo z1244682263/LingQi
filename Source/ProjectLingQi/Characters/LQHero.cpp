@@ -1,6 +1,7 @@
 #include "Characters/LQHero.h"
 
 #include "Characters/LQTrainingAvatar.h"
+#include "Combat/LQCombatComponent.h"
 #include "World/CourtyardLayout.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -12,6 +13,7 @@
 ALQHero::ALQHero()
 {
     PrimaryActorTick.bCanEverTick = true;
+    Combat = CreateDefaultSubobject<ULQCombatComponent>(TEXT("Combat"));
     GetCapsuleComponent()->InitCapsuleSize(LingQi::Radius, LingQi::HalfHeight);
     bUseControllerRotationPitch = bUseControllerRotationYaw = bUseControllerRotationRoll = false;
     auto* Movement = GetCharacterMovement();
@@ -47,7 +49,7 @@ void ALQHero::BeginPlay()
     Movement->JumpZVelocity = JumpSpeed;
     Movement->GravityScale = GravityFactor;
     ViewCamera->SetFieldOfView(WalkingFov);
-    if (bUseTrainingAvatar) { Avatar->Assemble(); }
+    if (bUseTrainingAvatar) { Avatar->Assemble(Combat->Pose().Length); }
 }
 
 bool ALQHero::IsDodging() const
@@ -55,8 +57,21 @@ bool ALQHero::IsDodging() const
     return GetWorld() && Traversal.IsDodging(GetWorld()->GetTimeSeconds());
 }
 
+void ALQHero::Attack(bool bHeavy)
+{
+    if (IsDodging() || !GetCharacterMovement()->IsMovingOnGround()) { return; }
+    const bool bStarting = !Combat->IsAttacking();
+    if (Combat->Request(bHeavy ? ELQAttack::Heavy : ELQAttack::Light) && bStarting)
+    {
+        SetActorRotation(FRotator(0,GetControlRotation().Yaw,0));
+        GetCharacterMovement()->StopMovementImmediately();
+        bRunning = false;
+    }
+}
+
 void ALQHero::Drive(const FVector2D& Axes, bool bRun, bool bJump, bool bDodge)
 {
+    if (Combat->Health() <= 0 || (Combat->IsAttacking() && !(bDodge && Combat->CanEvade()))) { return; }
     auto* Movement = GetCharacterMovement();
     const double Now = GetWorld()->GetTimeSeconds();
     const bool bGround = Movement->IsMovingOnGround();
@@ -64,16 +79,19 @@ void ALQHero::Drive(const FVector2D& Axes, bool bRun, bool bJump, bool bDodge)
     const FVector Front = Yaw.Vector();
     const FVector Side = FRotationMatrix(Yaw).GetUnitAxis(EAxis::Y);
     const auto Intent = LingQi::MoveAxes(Axes.Y, Axes.X);
-    bRunning = bRun && !Axes.IsNearlyZero();
-    Movement->MaxWalkSpeed = bRunning ? RunSpeed : WalkSpeed;
-
-    if (bDodge && DodgeDistance > 0 && Traversal.TryDodge(Now, bGround, DodgeTime, DodgeRecovery))
+    if (bDodge && DodgeDistance > 0 && Combat->CanEvade() && Traversal.TryDodge(Now, bGround, DodgeTime, DodgeRecovery))
     {
+        Combat->Evade(DodgeTime);
         const auto Roll = LingQi::DodgeAxes(Intent);
         StartRoll(Front * Roll.Forward + Side * Roll.Right);
     }
-    if (Traversal.IsDodging(Now)) { return; }
-    if (bJump && Traversal.MayJump(Now, bGround)) { Jump(); }
+    if (Traversal.IsDodging(Now) || Combat->IsAttacking()) { return; }
+    const bool bDefend = Combat->IsGuarding();
+    Movement->bOrientRotationToMovement = !Locked.IsValid() && !bDefend;
+    if (!Movement->bOrientRotationToMovement) { SetActorRotation(Yaw); }
+    bRunning = !bDefend && bRun && !Axes.IsNearlyZero() && Combat->Sprint(GetWorld()->GetDeltaSeconds());
+    Movement->MaxWalkSpeed = bDefend ? WalkSpeed*.5f : bRunning ? RunSpeed : WalkSpeed;
+    if (bJump && !bDefend && Traversal.MayJump(Now, bGround)) { Jump(); }
     else { StopJumping(); }
     AddMovementInput(Front, Intent.Forward);
     AddMovementInput(Side, Intent.Right);
@@ -97,6 +115,8 @@ void ALQHero::StartRoll(const FVector& Direction)
 
 void ALQHero::UnPossessed()
 {
+    Locked.Reset();
+    Combat->Guard(false);
     bRunning = false;
     StopJumping();
     GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
@@ -106,6 +126,12 @@ void ALQHero::UnPossessed()
 void ALQHero::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    Combat->Advance(DeltaSeconds);
+    if (Combat->Health()<=0 && Combat->SecondsSinceHit()>=3.f)
+    {
+        Combat->ResetState(Combat->MaxHealth());
+    }
+    Boom->TargetArmLength = FMath::FInterpTo(Boom->TargetArmLength,Locked.IsValid()?440.f:365.f,DeltaSeconds,8.f);
     const float Speed = GetVelocity().Size2D();
     const bool bFast = bRunning && Speed > WalkSpeed && !IsDodging();
     const float Target = bFast ? RunningFov : WalkingFov;
@@ -113,6 +139,6 @@ void ALQHero::Tick(float DeltaSeconds)
     if (bUseTrainingAvatar)
     {
         Avatar->Pose(DeltaSeconds, Speed, GetCharacterMovement()->IsFalling(),
-            Traversal.RollFraction(GetWorld()->GetTimeSeconds()));
+            Traversal.RollFraction(GetWorld()->GetTimeSeconds()), Combat->Pose());
     }
 }

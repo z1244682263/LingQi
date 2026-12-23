@@ -6,6 +6,7 @@
 
 class UMaterialInterface;
 class UStaticMesh;
+struct FLQBladePose;
 
 // 仅负责原创占位外观。替换骨骼模型时保留父角色的碰撞与动作逻辑。
 UCLASS()
@@ -15,8 +16,8 @@ class PROJECTLINGQI_API ULQTrainingAvatar : public USceneComponent
 
 public:
     ULQTrainingAvatar();
-    void Assemble();
-    void Pose(float DeltaSeconds, float Speed, bool bFalling, float RollFraction);
+    void Assemble(float BladeLength);
+    void Pose(float DeltaSeconds, float Speed, bool bFalling, float RollFraction, const FLQBladePose& Blade);
 
 private:
     UPROPERTY()
@@ -30,6 +31,8 @@ private:
     TObjectPtr<USceneComponent> Torso;
     UPROPERTY(Transient)
     TObjectPtr<USceneComponent> Ribbon;
+    UPROPERTY(Transient)
+    TObjectPtr<USceneComponent> Weapon;
     UPROPERTY(Transient)
     TArray<TObjectPtr<USceneComponent>> Arms;
     UPROPERTY(Transient)

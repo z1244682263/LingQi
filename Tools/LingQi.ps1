@@ -36,9 +36,9 @@ function Invoke-LingQiNative([string]$Tool, [string[]]$Arguments, [string]$LogNa
     if ($LASTEXITCODE -ne 0) { throw "$LogName failed, exit $LASTEXITCODE" }
 }
 
-function Test-LingQiGame([string]$Exe, [string]$ProjectArgument) {
-    $Log = Join-Path $LogDir "$Stamp-$([IO.Path]::GetFileNameWithoutExtension($Exe))-Smoke.log"
-    $Params = @('-game','-LingQiSmoke','-NullRHI','-NoSound','-NoSplash','-Unattended',
+function Test-LingQiScenario([string]$Exe, [string]$ProjectArgument, [string]$Scenario, [string]$Marker) {
+    $Log = Join-Path $LogDir "$Stamp-$([IO.Path]::GetFileNameWithoutExtension($Exe))-$Scenario.log"
+    $Params = @('-game',"-LingQi$Scenario",'-NullRHI','-NoSound','-NoSplash','-Unattended',
         '-NoP4','-NoLiveCoding','-UseFixedTimeStep','-FPS=60',("-abslog=" + '"' + $Log + '"'))
     if ($ProjectArgument) { $Params = @(('"' + $ProjectArgument + '"')) + $Params }
     Write-Host "Running $Exe $Params"
@@ -47,11 +47,16 @@ function Test-LingQiGame([string]$Exe, [string]$ProjectArgument) {
         throw "Smoke timed out after 15 min. Inspect PID $($Process.Id) and $Log before retrying."
     }
     if ($Process.ExitCode -ne 0 -or !(Test-Path -LiteralPath $Log) -or
-        !(Select-String -LiteralPath $Log -SimpleMatch 'LQ_SMOKE PASS' -Quiet) -or
-        (Select-String -LiteralPath $Log -Pattern 'LQ_SMOKE FAIL|Fatal error:|Assertion failed:|Ensure condition failed:' -Quiet)) {
-        throw "Smoke not verified. Exit $($Process.ExitCode). Inspect $Log"
+        !(Select-String -LiteralPath $Log -SimpleMatch "$Marker PASS" -Quiet) -or
+        (Select-String -LiteralPath $Log -Pattern 'LQ_(SMOKE|COMBAT) FAIL|Fatal error:|Assertion failed:|Ensure condition failed:' -Quiet)) {
+        throw "$Scenario not verified. Exit $($Process.ExitCode). Inspect $Log"
     }
-    Write-Host "Verified LQ_SMOKE PASS in $Log"
+    Write-Host "Verified $Marker PASS in $Log"
+}
+
+function Test-LingQiGame([string]$Exe, [string]$ProjectArgument) {
+    Test-LingQiScenario $Exe $ProjectArgument 'Smoke' 'LQ_SMOKE'
+    Test-LingQiScenario $Exe $ProjectArgument 'Combat' 'LQ_COMBAT'
 }
 
 try {

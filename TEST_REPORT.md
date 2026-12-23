@@ -4,6 +4,22 @@
 
 阶段 1 的编译和引擎内验收通过。环境详见 [环境记录](Docs/ENVIRONMENT.md)，独立规则见 [离线报告](Docs/PortableChecks.txt)。
 
+## 阶段 2 验收
+
+执行 `Tools/LingQi.ps1 Package`。20261223-213942-362 批次用 BuildCookRun 烹饪、打包、归档均成功。UE 和打包目录下的游戏进程分别通过两项测试。独立启动 Windows/ProjectLingQi.exe，使用 -game -RenderOffscreen -windowed -ResX=1280 -ResY=720 -LingQiCombat -LingQiCapture -UseFixedTimeStep -FPS=60。20261223-214609-597-PackageRender.log 记录 LQ_COMBAT PASS、退出 0。图形核对包含锁定、资源、预警、伤害、弹反，手动体验另列。
+
+| 自动操作 | 实测结果 |
+|---|---|
+| 相距 373.7 厘米挥空，走近至 136 厘米 | 远处无伤，近处前摇不扣血 |
+| 长按左键一秒，再右键 | 第一次只扣 24，第二次扣 60，400 剩 316，体力剩 75 |
+| 左左右，再左左左左 | 分别扣 24/30/84、24/30/36/48，剩 40 |
+| 右键收尾，另一假人保持在范围外 | 实扣 40，归零，3 秒后恢复 400。另一假人全程无伤 |
+| 中键、双向滚轮与再次中键 | 锁定、换人、换回、解锁通过 |
+| F 引招四次 | 未防御时 200 降至 172，格挡后仍 172 且体力 82。精准弹反后共鸣 8，闪避后共鸣 13 |
+| python Tools/verify.py --compiler both | MSVC 和 GCC 仍各通过 22 项，输入键唯一 |
+
+未覆盖多目标同窗、所有方向格挡、极低帧率边界、真实键鼠与长期稳定性。
+
 ## 引擎安装后复验
 
 - Epic 清单的 bIsIncompleteInstall 为 false。Check 返回 0，Build 首次报 C1083，添加模块私有 include 根路径后重新编译通过，产物为 Binaries/Win64/UnrealEditor-ProjectLingQi.dll。
@@ -44,7 +60,7 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Tools\LingQi.ps1
 1. VS 安装被并行 MSI 任务阻塞。确认安装服务释放后重试。最终 vswhere 返回完整可用实例，MSVC 编译通过。
 2. 初次 MSVC 包装命令错误转义引号，无法初始化编译器。改用固定临时命令文件后两套编译器均通过。负例后重复执行默认参数，仍全部通过。
 3. 系统 Windows PowerShell 5.1 最初拒绝脚本。仅在子进程指定 RemoteSigned，复测已执行到引擎检查，未修改系统级策略。
-4. 引擎检查的失败记录在 Saved\Logs\*-failed.log。验证开发包之前不运行烹饪，未调用 RunUAT。
+4. 引擎检查的失败记录在 Saved\Logs\*-failed.log。首次缺失引擎时未调用 RunUAT，后续成功结果见上。
 
 ## 回归清单
 

@@ -1,4 +1,5 @@
 #include "Characters/LQTrainingAvatar.h"
+#include "Combat/LQCombatComponent.h"
 
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -19,7 +20,7 @@ ULQTrainingAvatar::ULQTrainingAvatar()
     Base = Material.Object;
 }
 
-void ULQTrainingAvatar::Assemble()
+void ULQTrainingAvatar::Assemble(float BladeLength)
 {
     if (Torso || !ensure(Block && Oval && Base)) { return; }
 
@@ -60,6 +61,15 @@ void ULQTrainingAvatar::Assemble()
         Part->RegisterComponent();
     };
 
+    Weapon = Joint(this,FVector::ZeroVector);
+    auto* Steel = Dye(FColor(202,228,243));
+    Shape(Weapon, Ink, {-4,0,0}, {31,4,4});
+    Shape(Weapon, Brass, {-18,0,0}, {5,5,6});
+    Shape(Weapon, Brass, {10,0,0}, {4,10,15},true);
+    Shape(Weapon, Iron, {BladeLength*.5+4,0,0}, {BladeLength-12,2.6,6});
+    Shape(Weapon, Steel, {BladeLength*.5+6,0,-2.5}, {BladeLength-12,2.8,2.2});
+    Shape(Weapon, Jade, {BladeLength*.38+9,1.4,1}, {BladeLength*.62,.5,.8});
+    Shape(Weapon, Steel, {BladeLength-4,0,0}, {10,2.4,4},false,FRotator(23,0,0));
     Torso = Joint(this, FVector(0,0,-4));
     Shape(Torso, Ink, {0,0,21}, {28,36,57}, true);
     Shape(Torso, Iron, {0,0,33}, {30,45,39}, true);
@@ -99,7 +109,7 @@ void ULQTrainingAvatar::Assemble()
     }
 }
 
-void ULQTrainingAvatar::Pose(float DeltaSeconds, float Speed, bool bFalling, float RollFraction)
+void ULQTrainingAvatar::Pose(float DeltaSeconds, float Speed, bool bFalling, float RollFraction, const FLQBladePose& Blade)
 {
     if (Shins.Num() != 2) { return; }
     const float Tuck = FMath::Sin(PI * RollFraction);
@@ -108,7 +118,7 @@ void ULQTrainingAvatar::Pose(float DeltaSeconds, float Speed, bool bFalling, flo
     const float Wave = FMath::Sin(Phase);
     const float Bob = bFalling ? 0.f : (1.f - FMath::Abs(Wave)) * Stride * 3.f;
     SetRelativeLocationAndRotation(FVector(0,0,Bob-19*Tuck), FRotator(-360.f*RollFraction,0,0));
-    Torso->SetRelativeRotation(FRotator(-10*Stride - 38*Tuck, 5*Wave*Stride, 0));
+    Torso->SetRelativeRotation(FRotator(-10*Stride - 38*Tuck, 5*Wave*Stride+Blade.Weight*Blade.Direction.Y*32, 0));
     Ribbon->SetRelativeRotation(FRotator(-19-49*Stride+7*Wave, 9*Wave, 0));
     for (int Index=0; Index<2; ++Index)
     {
@@ -119,4 +129,12 @@ void ULQTrainingAvatar::Pose(float DeltaSeconds, float Speed, bool bFalling, flo
         Thighs[Index]->SetRelativeRotation(FRotator(Swing+.45f*Knee+76*Tuck,0,0));
         Shins[Index]->SetRelativeRotation(FRotator(-Knee-91*Tuck,0,0));
     }
+    const FVector Shoulder = Torso->GetRelativeTransform().TransformPosition(Arms[1]->GetRelativeLocation());
+    const FVector Wrist = Blade.Hand - Shoulder;
+    const FVector RestWrist(13,0,-53);
+    Arms[1]->SetRelativeRotation(Torso->GetRelativeRotation().Quaternion().Inverse() *
+        FQuat::FindBetweenNormals(RestWrist.GetSafeNormal(),Wrist.GetSafeNormal()));
+    Arms[1]->SetRelativeScale3D(FVector(Wrist.Size()/RestWrist.Size()));
+    Weapon->SetRelativeLocationAndRotation(Blade.Hand,Blade.Direction.Rotation());
+    Weapon->SetVisibility(Tuck < .12f,true);
 }
