@@ -2,11 +2,11 @@
 
 原创 Windows 单机第三人称动作 RPG。当前版本以第一关「幽灯旧巷」开场。完整需求见 [项目原文](PROJECT_BRIEF.md)，本轮结果见 [进度](PROGRESS.md) 和 [测试报告](TEST_REPORT.md)。
 
-## 直接试玩 0.3.1
+## 直接试玩 0.4.0
 
-在当前电脑双击 [PlayLingQi.cmd](PlayLingQi.cmd) 以 1280 × 720 启动。也可直接打开 [ProjectLingQi.exe](Packaging/20261224-001235-208/Windows/ProjectLingQi.exe)。如用压缩包，请将 LingQi-0.3.1-Win64.zip 完整解压后双击 PlayWindowed.cmd，保留同目录下的 Engine 和 ProjectLingQi 文件夹。
+在当前电脑双击 [PlayLingQi.cmd](PlayLingQi.cmd) 以 1280 × 720 启动。也可直接打开 [ProjectLingQi.exe](Packaging/20261224-154314-237/Windows/ProjectLingQi.exe)。如用压缩包，请将 LingQi-0.4.0-Win64.zip 完整解压后双击 PlayWindowed.cmd，保留同目录下的 Engine 和 ProjectLingQi 文件夹。
 
-穿过幽灯门，击败两名亡灵，登上石阶迎战缚虺将军，进入古槐下的金色阵纹按 F。详见 [试玩说明](Docs/PlayGuide.md)。带参数 `-LingQiTraining` 启动可回到旧试剑庭。原 0.3.0 打包目录及压缩包保留。
+按 Q 召唤或收回玄戟，按 E 让它重击。未召唤时 E 可单独召出灵戟。穿过幽灯门，击败两名亡灵，登上石阶迎战缚虺将军，进入古槐下的金色阵纹按 F。详见 [试玩说明](Docs/PlayGuide.md)。带参数 `-LingQiTraining` 启动可回到旧试剑庭。原 0.3.0 试剑庭和 0.3.1 单人版已保留。
 
 ## 从源码启动
 
@@ -27,6 +27,8 @@
 | 空格 | 沿输入方向翻滚，无方向时向镜头后方撤步 |
 | 左键 / 右键 | 轻击 / 重击。连按四次左键，或左、左、右打出终结击 |
 | 中键 / 滚轮 | 锁定或解锁 / 切换训练目标 |
+| Q | 召唤或收回玄戟，消耗灵力 |
+| E | 在场时下达裂魂斩指令，待命时只召出灵戟 |
 | F | 树下封印、结算重开。训练场中距假人 3.2 米内引招一次。预警将满时按左 Ctrl 或空格 |
 | 左 Ctrl | 按住正面格挡，命中前 0.17 秒内起手可弹反 |
 | T / Y / U | 仅训练场，近战 / 远程 / 重甲单人挑战，开场自动锁定 |
@@ -53,7 +55,7 @@ python .\Tools\verify.py
 
 - `verify.py` 使用 Python 3.11 和 MSVC 或 GCC 验证配置、移动规则与关卡几何，不加载 UE。可用 `--compiler both` 进行双编译器回归。
 - `Check` 核对 VS、SDK、引擎文件与基础资源。`Generate` 生成可选 VS 工程文件。`Build` 编译 Win64 Development Editor，限制同时执行的编译动作数为 2。
-- `Smoke` 构建后以无渲染模式分别运行移动、战斗、对战和第一关测试。`Play` 和 `Editor` 先尝试构建再打开游戏或编辑器。日志见 `Saved/Logs`。
+- `Smoke` 构建后以无渲染模式分别运行移动、战斗、对战、单人通关和人灵共战测试。`Play` 和 `Editor` 先尝试构建再打开游戏或编辑器。日志见 `Saved/Logs`。
 - `Package` 将先构建并验证引擎内测试，随后调用 [RunUAT BuildCookRun](https://dev.epicgames.com/documentation/en-us/unreal-engine/build-operations-cooking-packaging-deploying-and-running-projects-in-unreal-engine) 烹饪并归档 Win64 Development 版本到 `Packaging/<时间戳>`，复测内部游戏二进制。随后可单独运行归档入口检查图形回归。PlayLingQi.cmd 固定到本轮通过验证的版本，后续发布时更新路径。转移游戏时保留 Engine、ProjectLingQi 和入口文件。
 - Git 仅在本地管理。新增大型模型、资产或音频前确认 `git lfs status`。不要提交 Saved、编译产物和引擎缓存。
 

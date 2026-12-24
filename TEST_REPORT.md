@@ -1,5 +1,26 @@
 # 验收报告 · 2026-12-24
 
+## 0.4.0 人灵共战
+
+最终构建批次 `20261224-154314-237`。UE 5.7.4，Win64 Development。对应代码提交 993bef1。
+
+| 检查 | 结果 |
+|---|---|
+| `python Tools/verify.py --compiler both` | MSVC 与 GCC 各 26 项，零失败。仅覆盖离线规则 |
+| `Tools/LingQi.ps1 Package` | UHT、UBT、Cook、Stage、Archive 完成，BuildCookRun 成功 |
+| Smoke、Combat、Duel、Level、Guardian | UnrealEditor-Cmd 和独立包各 5 项通过，对应日志位于 Saved/Logs，以构建批次开头 |
+| 直接启动 Windows/ProjectLingQi.exe | `20261224-160311-028-GuardianPackageQC.log`，D3D12 离屏 1920 × 1080，人灵共战通关，九种声音播放状态均已触发 |
+| `python Tools/MakePlayable.py 20261224-154314-237` | 41 个文件，278679134 字节，ZIP 全量 CRC 通过 |
+| 全新解压后启动 | `20261224-160450-505-GuardianPackageQC.log`，1280 × 720，共战至封印全程通过，退出码 0 |
+
+自动化使用引擎模拟键鼠事件。Guardian 检查门洞、角落、阶梯和开放场地的空间，检查 Q 连按、手动收回、耗尽、拒绝低灵力召唤和恢复。先对移动敌人放空灵戟，再对近身敌人命中。玄戟自动攻击和指令攻击后主角完成击杀。登阶时化为灵火，山顶恢复，再与首领战斗并封印。Level 保留独立的单人反复通关测试，覆盖主动躲蛇、战败复活和重开。
+
+图形复测带 `-RenderOffscreen -ForceRes -UseFixedTimeStep -FPS=60 -LingQiGuardian -LingQiCapture -LingQiVerifyAudio -DeterministicAudio`。引擎使用非实时音频设备，测试检查九种音效返回的播放组件。蛇嘶提示早于首发地裂 68 个模拟帧。没有据此推断真实硬件帧率或实体扬声器效果。
+
+实机片段来自编辑器游戏模式 `20261224-152954-499-GuardianRender.log`。补入脚步、风和钟声后的回放 `20261224-154129-088-GuardianRender.log` 与原有 60 个声效事件的触发帧一致。用 Tools/MakeHighlights.py 选取 1070 个连续片段内的画面，按事件日志混入原音效。短片为 35.67 秒，1280 × 720、30 fps、H.264 与 AAC，已完整解码并试听。测试中的等待和重复操作经过剪辑。
+
+初次统一编译有同名符号，早期共战测试在局部召唤之后未能立即接 Q，静音导入还触发过 BINKA 解码器断言。修复方法见 [问题记录](KNOWN_ISSUES.md)。当前批次未发现失败标记。其他机器、手柄、极端边角和持续性能未测。
+
 ## 0.3.1 幽灯旧巷
 
 UE 5.7.4 批次 `20261224-001235-208` 成功完成 BuildCookRun。编辑器进程与归档程序各通过 Smoke、Combat、Duel、Level。`Saved/Logs/20261224-002025-248-PackageRender.log` 记录独立入口 D3D12 离屏、强制 1920 × 1080 验收通过。第一发蛇袭翻滚出圈后 200 血不变，随后故意战败、山顶复活、再次击杀、按 F 封印与重开。主角 17 个部件、163938 个三角面。离线规则 MSVC 与 GCC 各 26 项通过。

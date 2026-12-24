@@ -1,5 +1,11 @@
 # 技术设计与接入点
 
+## 玄戟 · 0.4.0
+
+主角持有独立 ALQGuardian。待命时按 Q 检查灵力和足下、四周、头顶的静态空间。6.5 米的表现体不阻挡玩家胶囊，行进路径用盒体扫掠，狭窄地段转为灵火并定期重新检查落点。凝聚时镜头平滑拉远。主角锁定优先，解锁时尝试跟踪当前对手。攻击蓄力结束时复查目标、遮挡与距离，再调用统一的 Receive。E 在场时发出指令，待命时固定目标当前位置，只生成一次战戟攻击。伤害、消耗和冷却见 Config/DefaultGame.ini，按键见 Config/DefaultInput.ini。
+
+声音由 ULQSoundBank 初始化和分发。源文件位于 AudioSource。Tools/ImportCues.py 使用 UE 的 PythonScriptPlugin 导入，命令行启用 -AllowCommandletAudio -DeterministicAudio。Content/LingQi/Audio 由烹饪列表显式收录，运行包无需 Python。-NoSound 的逻辑回归不加载声音，带 -LingQiVerifyAudio 的 Guardian 测试会核对九个播放组件。
+
 ## 第一关 · 0.3.1
 
 ALQGameMode 在 Entry 默认创建 ALQOldStreet，训练开关与三组历史回归保留试剑庭。路段切换按触发线、敌人生命和结算延迟推进，战败重设当前位置、目标和资源。ALQRevenant 的蛇灵固定预警时的位置，随后按水平距离结算一次，通过统一受击接口处理防御和无敌帧。角色在生成时建立分段程序网格，逐帧更新各部件变换。材质是 Content/LingQi/Materials 内的 UE 资产，脚本只在制作时使用。
