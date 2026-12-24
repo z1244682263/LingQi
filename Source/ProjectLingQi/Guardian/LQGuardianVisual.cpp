@@ -228,7 +228,7 @@ void ALQGuardian::Animate(float Delta,float Movement)
     Rig[Mantle]->SetRelativeRotation(FRotator(6+21*Movement+3.7*Sin(Time*3.7),4*Sin(Time*2.32),2*Breathe));
     for(int I=0;I<2;++I)
     {
-        const int N=I*LimbCount;
+        const int N=I*LQGuardianArt::LimbCount;
         const double S=I?1:-1;
         const double Strike=bOrder || bool(I)==bAlternate?Power:0;
         const V Arm=Rig[Torso]->GetRelativeTransform().TransformPosition(V(0,S*21,49));
