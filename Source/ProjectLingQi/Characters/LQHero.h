@@ -21,6 +21,7 @@ public:
     virtual void Tick(float DeltaSeconds) override;
     virtual void UnPossessed() override;
 
+    void SetDynamicFov(bool Value) { bDynamicFov=Value; }
     void Drive(const FVector2D& Axes, bool bRun, bool bJump, bool bDodge);
     void Attack(bool bHeavy);
     void EnterCourt(const FVector& Location);
@@ -70,6 +71,7 @@ protected:
 private:
     TWeakObjectPtr<AActor> Locked;
     UPROPERTY(Transient) TObjectPtr<ALQGuardian> Companion;
+    bool bDynamicFov=true;
     float AllyBlend = 0;
     float LockBlend = 0.f;
     LingQi::FTraversal Traversal;

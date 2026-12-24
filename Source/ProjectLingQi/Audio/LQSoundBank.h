@@ -16,6 +16,7 @@ class PROJECTLINGQI_API ULQSoundBank : public UActorComponent
 public:
     virtual void BeginPlay() override;
     static void Emit(const AActor* Source,ELQCue Cue,float Pitch=1.f);
+    void SetLevel(int32 Value) { EffectsVolume=FMath::Clamp(Value*.1f,0.f,1.f); }
     bool TestedAll() const { return Played==(1u<<uint32(ELQCue::Count))-1; }
 private:
     UPROPERTY(Config) float EffectsVolume=.62f;

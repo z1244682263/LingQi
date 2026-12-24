@@ -192,7 +192,7 @@ void ALQHero::Tick(float DeltaSeconds)
     }
     else { FootPhase=1.4f; }
     const bool bFast = bRunning && Speed > WalkSpeed && !IsDodging();
-    const float Target=FMath::Lerp(bFast?RunningFov:WalkingFov,92.f,AllyBlend);
+    const float Target=bDynamicFov?FMath::Lerp(bFast?RunningFov:WalkingFov,92.f,AllyBlend):WalkingFov;
     ViewCamera->SetFieldOfView(FMath::FInterpTo(ViewCamera->FieldOfView, Target, DeltaSeconds, 6.f));
     if (bUseTrainingAvatar)
     {

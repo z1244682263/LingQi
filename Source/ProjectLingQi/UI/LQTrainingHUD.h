@@ -11,6 +11,7 @@ class PROJECTLINGQI_API ALQTrainingHUD : public AHUD
 public:
     virtual void DrawHUD() override;
 private:
+    void DrawMenu(class ALQPlayerController& PC,float W,float H);
     float Unit = 1.f;
     void Label(const FString& Value, float X, float Y, float Size, FLinearColor Color, float Anchor=0);
     void Bar(float X, float Y, float Width, float Height, float Fraction, FLinearColor Tint);

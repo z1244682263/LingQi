@@ -9,8 +9,10 @@
 #include "Tests/GuardianSmoke.h"
 #include "Tests/BondSmoke.h"
 #include "Tests/TrialSmoke.h"
+#include "Tests/MenuSmoke.h"
 #include "LQPlayerController.generated.h"
 
+enum class ELQPanel : uint8 { Closed,Title,Pause,Settings,Spirits };
 class UInputMappingContext;
 struct FInputActionValue;
 
@@ -21,6 +23,12 @@ class PROJECTLINGQI_API ALQPlayerController : public APlayerController
 
 public:
     class ALQHero* MainHero() const;
+    virtual bool InputKey(const FInputKeyEventArgs& Params) override;
+    ELQPanel Page() const { return Panel; }
+    int Selection() const { return Choice; }
+    const FString& Note() const { return PanelNote; }
+    TArray<FString> PanelRows() const;
+    bool Swapped() const { return bSwapActions; }
     bool HandOver(APawn* Next,float Duration);
 protected:
     virtual void SetupInputComponent() override;
@@ -72,6 +80,15 @@ private:
     UPROPERTY(Config)
     float LookSensitivity = .15f;
 
+    ELQPanel Panel=ELQPanel::Closed,PreviousPanel=ELQPanel::Title;
+    int Choice=0;
+    bool bTitlePending=false,bInvertPitch=false,bSwapActions=false;
+    FString PanelNote;
+    void OpenPanel(ELQPanel Page);
+    void InitMenu();
+    void ApplyPreferences(bool Graphics);
+    void ActOnPanel(int Direction);
+    void ClickRow(int Count);
     FLQTraversalSmoke Smoke;
     FLQCombatSmoke CombatSmoke;
     FLQDuelSmoke DuelSmoke;
@@ -79,6 +96,7 @@ private:
     FLQGuardianSmoke GuardianSmoke;
     FLQBondSmoke BondSmoke;
     FLQTrialSmoke TrialSmoke;
+    FLQMenuSmoke MenuSmoke;
     FVector2D Axes = FVector2D::ZeroVector;
     bool bRunHeld = false;
     bool bJumpEdge = false;
@@ -100,8 +118,8 @@ private:
     void OnMove(const FInputActionValue& Input);
     void OnLook(const FInputActionValue& Input);
     void OnRun() { bRunHeld = true; }
-    void OnJumpPressed() { bJumpEdge = true; }
-    void OnDodgePressed() { bDodgeEdge = true; }
+    void OnJumpPressed() { if (bSwapActions) { bDodgeEdge=true; } else { bJumpEdge=true; } }
+    void OnDodgePressed() { if (bSwapActions) { bJumpEdge=true; } else { bDodgeEdge=true; } }
     void OnLight() { bLightEdge = true; }
     void OnHeavy() { bHeavyEdge = true; }
     void OnGuard() { bGuardHeld = true; }

@@ -151,6 +151,7 @@ void ALQGameMode::Seal(ALQHero* Hero)
         Street->SetProgress(0);
         Hero->EnterCourt(CourtStart->GetActorLocation());
         Hero->GetController()->SetControlRotation(FRotator(8,0,0));
+        WriteBookmark(Hero,false);
         return;
     }
     if (CanSeal(Hero) && !Hero->IsDodging())
@@ -158,7 +159,7 @@ void ALQGameMode::Seal(ALQHero* Hero)
         Hero->ResetGuardian();
         bComplete=true;
         Contract->bSealed=true;
-        SaveContract();
+        WriteBookmark(Hero,false);
         ULQSoundBank::Emit(Hero,ELQCue::Seal,.76f);
         Hero->Stats()->Guard(false);
         UE_LOG(LogTemp,Display,TEXT("LQ_STREET sealed at %.0f"),Hero->GetActorLocation().X);
@@ -210,6 +211,7 @@ void ALQGameMode::TickStreet(float Delta)
         const float Carry=Hero->Stats()->Resonance();
         Hero->Stats()->ResetState(Hero->Stats()->MaxHealth());
         Hero->Stats()->AddResonance(Carry);
+        WriteBookmark(Hero,false);
         Controller->SetControlRotation(FRotator(Zone==2?13:Zone==3?10:0,0,0));
     }
     else

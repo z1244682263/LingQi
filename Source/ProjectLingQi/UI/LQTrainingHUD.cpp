@@ -63,6 +63,11 @@ void ALQTrainingHUD::DrawHUD()
     const float W = Canvas->SizeX, H = Canvas->SizeY;
     Unit = FMath::Min(W/1280.f,H/720.f);
     const float S = Unit;
+    if (PC->Page()!=ELQPanel::Closed)
+    {
+        DrawMenu(*PC,W,H);
+        return;
+    }
     DrawRect(Ink,30*S,30*S,310*S,93*S);
     DrawRect(Gilt,30*S,30*S,3*S,93*S);
     Diamond(74*S,76*S,31*S,Gilt);
@@ -86,6 +91,7 @@ void ALQTrainingHUD::DrawHUD()
     const FVector Site=Hero->GetActorLocation();
     const TCHAR* Place=Site.X<LQStreet::StairX?TEXT("幽灯旧巷"):Site.X<LQStreet::Landing?TEXT("登山石阶"):TEXT("封槐台");
     Label(bStory?Place:TEXT("试剑庭"),W-177*S,50*S,1.12f,Parchment);
+    if (bStory) { Label(TEXT("Tab    守护灵      Esc    暂停"),W-31*S,114*S,.83f,Parchment,1); }
     if (bStory && Mode->SaveError())
     { Label(TEXT("契约未能保存    当前进度仅本次有效"),W*.5f,H-18*S,.9f,Vermilion,.5f); }
     if (bStory && Mode->Finished())
@@ -273,13 +279,14 @@ void ALQTrainingHUD::DrawHUD()
         DrawRect(Ink,W*.5f-89*S,H-98*S,178*S,39*S);
         Label(Message,W*.5f,H-79*S,1.3f,Gilt,.5f);
     }
+    const FString Roll=PC->Swapped()?TEXT("C  闪避     空格  跳跃"):TEXT("空格  闪避     C  跳跃");
     const FString Training = bCanDrill ? TEXT("F  引招     Ctrl  格挡 / 弹反     空格  闪避") :
-        TEXT("WASD  移动     Shift  奔跑     空格  闪避     C  跳跃");
+        FString(TEXT("WASD  移动     Shift  奔跑     "))+Roll;
     DrawRect(Ink,30*S,H-82*S,366*S,51*S);
     DrawRect(Gilt,30*S,H-82*S,3*S,51*S);
     const bool Pilot=Hero->Ally() && Hero->Ally()->Driven();
     Label(Pilot?TEXT("左键  横扫     右键  重击  7     Ctrl  强力格挡"):bStory?TEXT("左键  轻击     右键  重击     中键  切换锁定"):TEXT("左键  轻击     右键  重击     中键  锁定     滚轮  切换"),46*S,H-68*S,.89f,Parchment);
-    Label(Pilot?TEXT("WASD  移动     Shift  奔跑     Z  切回主角"):Enemy ? TEXT("Ctrl  格挡 / 弹反     空格  闪避     C  跳跃") : Training,
+    Label(Pilot?TEXT("WASD  移动     Shift  奔跑     Z  切回主角"):Enemy ? FString(TEXT("Ctrl  格挡 / 弹反     "))+Roll : Training,
         46*S,H-45*S,.89f,bCanDrill ? Gilt : Parchment);
     if (bStory)
     {

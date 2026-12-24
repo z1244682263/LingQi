@@ -95,6 +95,7 @@ void ALQPlayerController::BeginPlay()
     }
     SetInputMode(FInputModeGameOnly());
     bShowMouseCursor = false;
+    InitMenu();
     if (PlayerCameraManager)
     {
         PlayerCameraManager->ViewPitchMin = -65.f;
@@ -153,7 +154,7 @@ void ALQPlayerController::OnLook(const FInputActionValue& Input)
     if (const auto* Hero = MainHero(); Hero && Hero->FocusTarget()) { return; }
     const FVector2D Mouse = Input.Get<FVector2D>();
     AddYawInput(Mouse.X * LookSensitivity);
-    AddPitchInput(-Mouse.Y * LookSensitivity);
+    AddPitchInput((bInvertPitch?Mouse.Y:-Mouse.Y) * LookSensitivity);
 }
 
 void ALQPlayerController::UpdateAim(ALQHero& Hero, float Delta)
@@ -229,6 +230,8 @@ void ALQPlayerController::ProcessPlayerInput(const float DeltaTime, const bool b
     static const bool bGuardianSmoke=FParse::Param(FCommandLine::Get(),TEXT("LingQiGuardian"));
     static const bool bBondSmoke=FParse::Param(FCommandLine::Get(),TEXT("LingQiBond"));
     static const bool bTrialSmoke=FParse::Param(FCommandLine::Get(),TEXT("LingQiTrial"));
+    static const bool bMenuSmoke=FParse::Param(FCommandLine::Get(),TEXT("LingQiMenu"));
+    if (bMenuSmoke && IsLocalController()) { MenuSmoke.Step(*this); }
     if (bTrialSmoke && IsLocalController())
     {
         TrialSmoke.Step(*this,{ForwardKey,RunKey,LightKey,HeavyKey,InteractKey,DuelKey,SecondKey,SummonKey,DodgeKey,FusionKey});
@@ -276,7 +279,13 @@ void ALQPlayerController::PostProcessInput(const float DeltaTime, const bool bGa
     }
 #endif
     // 同帧先合并方向，再做动作仲裁，避免按键绑定顺序改变闪避方向。
-    if (!bGamePaused && !IsMoveInputIgnored())
+    if (bTitlePending && MainHero())
+    {
+        bTitlePending=false;
+        ApplyPreferences(false);
+        OpenPanel(ELQPanel::Title);
+    }
+    if (Panel==ELQPanel::Closed && !bGamePaused && !IsMoveInputIgnored())
     {
         if (auto* Hero = MainHero())
         {

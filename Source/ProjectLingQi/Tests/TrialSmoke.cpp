@@ -98,10 +98,11 @@ void FLQTrialSmoke::Step(APlayerController& Controller,const FKeys& Keys)
             {
                 if (Mode->MountainRank()!=2 || Mode->Sign(Hero)) { return Finish(false,TEXT("Mastery award")); }
                 Mode->AwardMastery(Hero,3);
-                auto* Check=Cast<ULQContract>(UGameplayStatics::LoadGameFromSlot(Mode->SlotName,0));
+                auto* Check=Cast<ULQContract>(UGameplayStatics::LoadGameFromSlot(Mode->LastSlot,0));
                 if (!Check || !Check->Valid() || !Check->bSigned || Check->Rank()!=2 || Check->Mastery!=8)
                 { return Finish(false,TEXT("Reload or duplicate award")); }
-                if (!UGameplayStatics::DeleteGameInSlot(Mode->SlotName,0)) { return Finish(false,TEXT("Test cleanup")); }
+                if (!UGameplayStatics::DeleteGameInSlot(Mode->SlotName,0) ||
+                    !UGameplayStatics::DeleteGameInSlot(Mode->SlotName+TEXT("_B"),0)) { return Finish(false,TEXT("Test cleanup")); }
                 return Finish(bFirst && bSecond && bShock && bNaturalFusion && bSigned && bLost && Attempts==3,
                     TEXT("Street, unlock gate, retry, two phases, shock, proof, sign, replay, unique mastery, disk reload"));
             }

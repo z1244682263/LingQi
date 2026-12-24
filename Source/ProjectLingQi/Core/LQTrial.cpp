@@ -17,7 +17,7 @@ void ALQGameMode::LoadContract()
     SlotName=TEXT("LingQi_OldStreet_1");
 #if !UE_BUILD_SHIPPING
     const TCHAR* Args=FCommandLine::Get();
-    if (FParse::Param(Args,TEXT("LingQiTrial")))
+    if (FParse::Param(Args,TEXT("LingQiTrial")) || FParse::Param(Args,TEXT("LingQiMenu")))
     {
         SlotName=TEXT("LingQi_QA_")+FGuid::NewGuid().ToString(EGuidFormats::Digits);
         return;
@@ -34,22 +34,82 @@ void ALQGameMode::LoadContract()
         return;
     }
 #endif
-    if (!UGameplayStatics::DoesSaveGameExist(SlotName,0)) { return; }
-    auto* Loaded=Cast<ULQContract>(UGameplayStatics::LoadGameFromSlot(SlotName,0));
-    if (!Loaded || !Loaded->Valid())
+    ReadLatest();
+}
+
+void ALQGameMode::ReadLatest()
+{
+    if (SlotName.IsEmpty()) { return; }
+    ULQContract* Best=nullptr;
+    bool Found=false;
+    for (const FString& Slot:{SlotName,SlotName+TEXT("_B")})
+    {
+        if (!UGameplayStatics::DoesSaveGameExist(Slot,0)) { continue; }
+        Found=true;
+        auto* Item=Cast<ULQContract>(UGameplayStatics::LoadGameFromSlot(Slot,0));
+        if (Item && Item->Version>2) { bReadOnly=bSaveError=true; }
+        if (Item && Item->Valid() && (!Best || Item->Revision>Best->Revision))
+        {
+            Best=Item;
+            LastSlot=Slot;
+        }
+    }
+    if (Best)
+    {
+        Contract=Best;
+        Contract->Version=2;
+    }
+    else if (Found)
     {
         bReadOnly=bSaveError=true;
-        UE_LOG(LogTemp,Warning,TEXT("LQ_TRIAL incompatible save retained"));
-        return;
+        UE_LOG(LogTemp,Warning,TEXT("LQ_TRIAL incompatible saves retained"));
     }
-    Contract=Loaded;
 }
 
 void ALQGameMode::SaveContract()
 {
     if (!Contract || SlotName.IsEmpty() || bReadOnly) { return; }
-    bSaveError=!Contract->Valid() || !UGameplayStatics::SaveGameToSlot(Contract,SlotName,0);
-    if (bSaveError) { UE_LOG(LogTemp,Warning,TEXT("LQ_TRIAL save failed")); }
+    const FString Next=LastSlot==SlotName?SlotName+TEXT("_B"):SlotName;
+    ++Contract->Revision;
+    auto* Check=Contract->Valid() && UGameplayStatics::SaveGameToSlot(Contract,Next,0)
+        ?Cast<ULQContract>(UGameplayStatics::LoadGameFromSlot(Next,0)):nullptr;
+    bSaveError=!Check || !Check->Valid() || Check->Revision!=Contract->Revision;
+    if (bSaveError) { UE_LOG(LogTemp,Warning,TEXT("LQ_TRIAL save failed, previous slot retained")); }
+    else { LastSlot=Next; }
+}
+
+void ALQGameMode::SaveSettings() { SaveContract(); }
+
+bool ALQGameMode::WriteBookmark(ALQHero* Hero,bool Manual)
+{
+    if (!Street || !Contract || !Hero || !Hero->Ally() || bReadOnly) { return false; }
+    auto& Point=Manual?Contract->Manual:Contract->Auto;
+    Point.Section=Zone;
+    Point.bCleared=bComplete || bTrial;
+    Point.bMountain=Hero->Ally()->HeavySpirit();
+    Point.Charge=FMath::Clamp(Hero->Stats()->Resonance(),0.f,100.f);
+    SaveContract();
+    return !bSaveError;
+}
+
+bool ALQGameMode::ResumeAt(ALQHero* Hero,const FLQBookmark& Entry)
+{
+    if (!Street || !Hero || !Hero->Ally() || !Entry.Exists() || !Entry.Valid()) { return false; }
+    const FLQBookmark Point=Entry;
+    if (Enemy) { Enemy->Destroy(); Enemy=nullptr; }
+    Zone=Point.Section;
+    bComplete=Point.bCleared;
+    bTrial=bTrialFailed=false;
+    ResetIn=0;
+    Duel=ELQDuel::Training;
+    Street->SetProgress(Zone);
+    const double X=Zone==3?14950.:LQStreet::Checkpoint[Zone];
+    Hero->EnterCourt(FVector(X,0,(Zone>=2?LQStreet::Top:0)+100));
+    Hero->GetController()->SetControlRotation(FRotator(Zone==0?8:Zone==3?10:0,0,0));
+    Hero->Stats()->AddResonance(Point.Charge);
+    Hero->Ally()->Choose(Point.bMountain && MountainRank()>0?1:0);
+    WriteBookmark(Hero,false);
+    return true;
 }
 
 bool ALQGameMode::CanTrial() const
@@ -116,6 +176,7 @@ void ALQGameMode::TickTrial(ALQHero* Hero,float Delta)
     bComplete=true;
     bTrial=false;
     Duel=ELQDuel::Training;
+    WriteBookmark(Hero,false);
     UE_LOG(LogTemp,Display,TEXT("LQ_TRIAL result=%s"),bTrialFailed?TEXT("lost"):TEXT("won"));
 }
 
@@ -123,8 +184,8 @@ bool ALQGameMode::Sign(ALQHero* Hero)
 {
     if (!MaySign() || !CanTrial() || !Hero) { return false; }
     Contract->bSigned=true;
-    SaveContract();
     Hero->Ally()->Choose(1);
+    WriteBookmark(Hero,false);
     ULQSoundBank::Emit(Hero,ELQCue::Seal,.84f);
     UE_LOG(LogTemp,Display,TEXT("LQ_TRIAL contract signed"));
     return true;

@@ -23,6 +23,11 @@ public:
     int32 Stage() const { return Zone; }
     bool InStreet() const { return Street!=nullptr; }
     bool Finished() const { return bComplete; }
+    const class ULQContract* Profile() const { return Contract; }
+    bool WriteBookmark(ALQHero* Hero,bool Manual);
+    bool ResumeAt(ALQHero* Hero,const struct FLQBookmark& Entry);
+    void SaveSettings();
+    class ULQContract* OptionsData() { return Contract; }
     bool Trial() const { return bTrial; }
     bool TrialFailed() const { return bTrialFailed; }
     bool SaveError() const { return bSaveError; }
@@ -37,8 +42,11 @@ public:
 
 private:
     friend struct FLQTrialSmoke;
+    friend struct FLQMenuSmoke;
     UPROPERTY(Transient) TObjectPtr<class ULQContract> Contract;
     FString SlotName;
+    FString LastSlot;
+    void ReadLatest();
     bool bTrial=false,bTrialFailed=false,bReadOnly=false,bSaveError=false;
     void LoadContract();
     void SaveContract();
