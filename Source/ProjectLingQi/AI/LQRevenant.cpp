@@ -88,7 +88,7 @@ void ALQRevenant::Think(float DeltaSeconds)
         LastHits=Combat->Hits();
         if (!Combat->IsArmored())
         {
-            Stun=Stagger;
+            Stun=FMath::Max(Stun,Stagger);
             Prepare=0;
             Motion->StopMovementImmediately();
             if (Combat->CanLaunch())
@@ -182,5 +182,5 @@ void ALQRevenant::Tick(float DeltaSeconds)
         const float Fall=FMath::Clamp(Combat->SecondsSinceHit()*2.6f,0.f,1.f);
         Avatar->SetRelativeLocationAndRotation(FVector(0,0,-63*Fall),FRotator(87*Fall,0,0));
     }
-    else if (Stun>0) { Avatar->SetRelativeRotation(FRotator(20*Stun/Stagger,0,0)); }
+    else if (Stun>0) { Avatar->SetRelativeRotation(FRotator(20*FMath::Min(1.f,Stun/Stagger),0,0)); }
 }

@@ -161,8 +161,8 @@ void ALQGameMode::Seal(ALQHero* Hero)
 void ALQGameMode::TickStreet(float Delta)
 {
     using namespace LQStreet;
-    auto* Controller=GetWorld()->GetFirstPlayerController();
-    auto* Hero=Controller?Cast<ALQHero>(Controller->GetPawn()):nullptr;
+    auto* Controller=Cast<ALQPlayerController>(GetWorld()->GetFirstPlayerController());
+    auto* Hero=Controller?Controller->MainHero():nullptr;
     if (!Hero || bComplete || Zone>=3) { return; }
     const double Height=Zone==2?Top:0;
     if (Duel==ELQDuel::Training)
@@ -197,7 +197,9 @@ void ALQGameMode::TickStreet(float Delta)
     if (Duel==ELQDuel::Victory)
     {
         ++Zone;
+        const float Carry=Hero->Stats()->Resonance();
         Hero->Stats()->ResetState(Hero->Stats()->MaxHealth());
+        Hero->Stats()->AddResonance(Carry);
         Controller->SetControlRotation(FRotator(Zone==2?13:Zone==3?10:0,0,0));
     }
     else

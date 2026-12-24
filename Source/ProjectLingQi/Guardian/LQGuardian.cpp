@@ -1,5 +1,7 @@
 #include "Guardian/LQGuardian.h"
 #include "Audio/LQSoundBank.h"
+#include "Camera/CameraComponent.h"
+#include "GameFramework/SpringArmComponent.h"
 #include "AI/LQRevenant.h"
 #include "Characters/LQHero.h"
 #include "Combat/LQCombatComponent.h"
@@ -15,6 +17,14 @@ ALQGuardian::ALQGuardian()
     PrimaryActorTick.bCanEverTick=true;
     PrimaryActorTick.bStartWithTickEnabled=false;
     SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Anchor")));
+    AutoPossessAI=EAutoPossessAI::Disabled;
+    SpiritArm=CreateDefaultSubobject<USpringArmComponent>(TEXT("SpiritArm"));
+    SpiritArm->SetupAttachment(GetRootComponent());
+    SpiritArm->bUsePawnControlRotation=true;
+    SpiritArm->ProbeSize=14;
+    SpiritCamera=CreateDefaultSubobject<UCameraComponent>(TEXT("SpiritCamera"));
+    SpiritCamera->SetupAttachment(SpiritArm,USpringArmComponent::SocketName);
+    SpiritCamera->FieldOfView=87;
     Glow=CreateDefaultSubobject<UPointLightComponent>(TEXT("Cinders"));
     Glow->SetupAttachment(GetRootComponent());
     Glow->SetLightColor(FLinearColor(1,.041f,.008f));
@@ -31,6 +41,10 @@ ALQGuardian::ALQGuardian()
 void ALQGuardian::Bind(ALQHero* InHero)
 {
     Hero=InHero;
+    BaseHeight=Height;
+    Lives[0]=BladeHP;
+    Lives[1]=MountainHP;
+    SetProfile();
     AddTickPrerequisiteActor(InHero);
     SetActorHiddenInGame(true);
 }
@@ -57,13 +71,16 @@ void ALQGuardian::Hint(const TCHAR* Message)
 FString ALQGuardian::Prompt() const
 {
     if (NoticeTime>0) { return Notice; }
+    const FString Name=Nameplate();
+    if (Fusion>0) { return FString::Printf(TEXT("%s   融合  %.1f 秒"),Nameplate(),Fusion); }
+    if (Driven()) { return Name+(bBrace?TEXT("    强力格挡"):TEXT("    玩家操控")); }
     switch(State)
     {
-        case ELQPresence::Forming: return TEXT("玄戟    凝聚中");
-        case ELQPresence::Travelling: return TEXT("玄戟    灵火随行");
-        case ELQPresence::Weapon: return TEXT("灵戟    破甲");
-        case ELQPresence::Manifest: return TEXT("玄戟    并肩作战");
-        default: return TEXT("玄戟    待命");
+        case ELQPresence::Forming: return Name+TEXT("    凝聚中");
+        case ELQPresence::Travelling: return Name+TEXT("    灵火随行");
+        case ELQPresence::Weapon: return Name+TEXT("    破甲");
+        case ELQPresence::Manifest: return Name+(Ward>0?TEXT("    灵壁护主"):TEXT("    并肩作战"));
+        default: return Name+(Vitality()>0?TEXT("    待命"):TEXT("    灵体破碎"));
     }
 }
 
@@ -79,7 +96,7 @@ void ALQGuardian::Change(ELQPresence Next)
         Victim.Reset();
         return;
     }
-    if (!Body) { MakeVisual(); }
+    if (!Body) { MakeVisual(); SetProfile(); }
     SetActorHiddenInGame(false);
     SetActorTickEnabled(true);
     NoticeTime=0;
@@ -92,12 +109,18 @@ void ALQGuardian::Change(ELQPresence Next)
 
 void ALQGuardian::Dismiss(bool bReset)
 {
+    ReturnControl();
+    CleanupSlowdown();
+    Ward=Fusion=ChainTime=0;
     Change(ELQPresence::Dormant);
     AutoWait=0;
     Repath=0;
     if (bReset)
     {
-        NoticeTime=OrderWait=CallWait=0;
+        NoticeTime=OrderWait=CallWait=Exchange=SwapWait=LinkWait=PilotWait=AssistWait=0;
+        Lives[0]=BladeHP;
+        Lives[1]=MountainHP;
+        bRescued=false;
         SetActorTickEnabled(false);
     }
     else { CallWait=.48f; SetActorTickEnabled(true); }
@@ -185,7 +208,7 @@ bool ALQGuardian::WeaponSpace(AActor* Enemy,FVector& Floor) const
 
 void ALQGuardian::Toggle()
 {
-    if (!Hero.IsValid() || CallWait>0 || State==ELQPresence::Weapon) { return; }
+    if (!Hero.IsValid() || Fusion>0 || Vitality()<=0 || CallWait>0 || State==ELQPresence::Weapon) { return; }
     if (Summoned()) { Dismiss(); return; }
     if (!FindPlace(Goal)) { Hint(TEXT("空间不足    移至开阔处")); return; }
     if (!Hero->Stats()->UseSpirit(CallCost)) { Hint(TEXT("灵力不足")); return; }
@@ -200,7 +223,7 @@ void ALQGuardian::Toggle()
 
 void ALQGuardian::Command()
 {
-    if (!Hero.IsValid() || OrderWait>0 || State==ELQPresence::Weapon) { return; }
+    if (!Hero.IsValid() || Fusion>0 || Vitality()<=0 || OrderWait>0 || State==ELQPresence::Weapon) { return; }
     if (Windup>0 && bOrder) { return; }
     if (State==ELQPresence::Forming || State==ELQPresence::Travelling) { return; }
     AActor* Enemy=Target();
@@ -220,12 +243,14 @@ void ALQGuardian::Command()
 
 void ALQGuardian::Swing(AActor* Enemy,bool bOrdered)
 {
+    bSync=bManual=bPair=false;
     Victim=Enemy;
     bOrder=bOrdered;
     bAlternate=!bAlternate;
     RecoveryLeft=0;
     Windup=WindupTotal=State==ELQPresence::Weapon?.44f:bOrdered?.53f:.38f;
-    AutoWait=AutoInterval;
+    if (HeavySpirit() && State!=ELQPresence::Weapon) { Windup=WindupTotal+=.14f; }
+    AutoWait=AutoInterval*(HeavySpirit()?1.28f:1.f);
     ULQSoundBank::Emit(this,ELQCue::Polearm,bOrdered?.63f:.81f);
 }
 
@@ -234,19 +259,33 @@ void ALQGuardian::Resolve()
     const bool bSingle=State==ELQPresence::Weapon;
     auto* Enemy=Victim.Get();
     Victim.Reset();
-    RecoveryLeft=.39f;
+    RecoveryLeft=bManual && !bOrder?.21f:.39f;
     if (!Enemy || Enemy!=Target()) { return; }
     auto* Health=Enemy->FindComponentByClass<ULQCombatComponent>();
     if (!Health || !CanReach(Enemy,GetActorLocation()+FVector(0,0,110),bSingle?143:Reach)) { return; }
     if (bSingle && !CanReach(Enemy,Hero->GetActorLocation(),ChaseRadius+150)) { return; }
-    const float Power=bSingle?WeaponDamage:bOrder?OrderDamage:AutomaticDamage;
+    float Power=bSingle?WeaponDamage:bOrder?OrderDamage:AutomaticDamage;
+    if (bManual) { Power=bOrder?HammerDamage:ManualDamage+(ChainTime>0?14:0); }
+    if (bSync) { Power=AutomaticDamage*1.28f; }
+    if (bPair) { Power=PairDamage; }
+    if (HeavySpirit() && !bSingle) { Power*=bOrder?1.15f:.92f; }
     if (Health->Receive(bSingle?static_cast<AActor*>(Hero.Get()):this,Power,bOrder))
     {
-        if (bSingle) { ++Partial; }
+        Hero->Stats()->AddResonance(bPair?0:bManual?16:bSync?12:8);
+        if (HeavySpirit() && !bSingle && (bOrder || bSync))
+        {
+            Ward=bPair?4.f:2.4f;
+            if (auto* Foe=Cast<ALQRevenant>(Enemy)) { Foe->StaggerFor(.78f); }
+            ULQSoundBank::Emit(this,ELQCue::BreakGround,.74f);
+        }
+        if (bManual) { ++ManualHits; ChainTime=HeavySpirit()?0.f:1.05f; }
+        else if (bPair) { ++Paired; }
+        else if (bSync) { ++FollowHits; }
+        else if (bSingle) { ++Partial; }
         else if (bOrder) { ++Ordered; }
         else { ++Automatic; }
         UE_LOG(LogTemp,Display,TEXT("LQ_GUARD hit style=%s hp=%.0f"),
-            bSingle?TEXT("weapon"):bOrder?TEXT("order"):TEXT("automatic"),Health->Health());
+            bPair?TEXT("pair"):bSync?TEXT("sync"):bManual?TEXT("manual"):bSingle?TEXT("weapon"):bOrder?TEXT("order"):TEXT("automatic"),Health->Health());
     }
 }
 
@@ -295,12 +334,19 @@ void ALQGuardian::Tick(float Delta)
     if (Stats->Health()<=0) { Dismiss(true); return; }
     Time+=Delta;
     Elapsed+=Delta;
-    for(float* Timer:{&OrderWait,&AutoWait,&CallWait,&RecoveryLeft,&NoticeTime})
+    for(float* Timer:{&OrderWait,&AutoWait,&CallWait,&RecoveryLeft,&NoticeTime,&Exchange,&SwapWait,
+                      &Ward,&AssistWait,&LinkWait,&PilotWait,&ChainTime})
     { *Timer=FMath::Max(0.f,*Timer-Delta); }
+    if (SaveTime>0)
+    {
+        if (SaveTime<=Delta) { CleanupSlowdown(); }
+        else { SaveTime-=Delta; }
+    }
+    if (Fusion>0) { FusionStep(Delta); return; }
     if (State==ELQPresence::Dormant)
     {
         Stats->RestoreSpirit(Recovery*Delta);
-        if (Stats->Spirit()>=Stats->SpiritLimit() && OrderWait+CallWait+NoticeTime<=0) { SetActorTickEnabled(false); }
+        if (Stats->Spirit()>=Stats->SpiritLimit() && OrderWait+CallWait+NoticeTime+Exchange+SwapWait+LinkWait+PilotWait<=0) { SetActorTickEnabled(false); }
         return;
     }
     float Movement=0;
@@ -310,11 +356,12 @@ void ALQGuardian::Tick(float Delta)
         {
             Stats->UseSpirit(Stats->Spirit());
             Dismiss();
-            Hint(TEXT("灵力耗尽    玄戟收回"));
+            Hint(TEXT("灵力耗尽    守护灵收回"));
             return;
         }
         if (State==ELQPresence::Forming && Elapsed>=Formation) { Change(ELQPresence::Manifest); }
-        if (!Traverse(Delta,Movement))
+        if (Driven()) { PilotStep(Delta,Movement); Assist(Delta); }
+        else if (!Traverse(Delta,Movement))
         {
             if (State!=ELQPresence::Travelling)
             {
@@ -324,7 +371,7 @@ void ALQGuardian::Tick(float Delta)
             }
             SetActorLocation(Hero->GetActorLocation()+FVector(0,0,138));
         }
-        if (State==ELQPresence::Manifest && Windup<=0 && AutoWait<=0 && RecoveryLeft<=0)
+        if (!Driven() && State==ELQPresence::Manifest && Windup<=0 && AutoWait<=0 && RecoveryLeft<=0)
         {
             if (auto* Enemy=Target(); CanReach(Enemy,GetActorLocation()+FVector(0,0,114),Reach))
             { Swing(Enemy,false); }

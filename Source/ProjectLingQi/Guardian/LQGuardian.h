@@ -1,7 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Actor.h"
+#include "GameFramework/Pawn.h"
 #include "LQGuardian.generated.h"
 
 class ALQHero;
@@ -14,7 +14,7 @@ enum class ELQPresence : uint8 { Dormant, Forming, Manifest, Travelling, Weapon 
 
 // Independent companion. It queries scenery for clearance but never blocks pawn or camera sweeps.
 UCLASS(Config=Game)
-class PROJECTLINGQI_API ALQGuardian : public AActor
+class PROJECTLINGQI_API ALQGuardian : public APawn
 {
     GENERATED_BODY()
 public:
@@ -24,16 +24,68 @@ public:
     void Command();
     void Dismiss(bool bReset=false);
     virtual void Tick(float Delta) override;
+    virtual void CalcCamera(float Delta,FMinimalViewInfo& View) override;
     ELQPresence Presence() const { return State; }
     bool Summoned() const;
     float CameraMix() const;
     float CommandDelay() const { return OrderWait; }
     FString Prompt() const;
     bool Fits(FVector Estimate,FVector& Ground) const;
+    ALQHero* Partner() const;
+    bool Driven() const { return IsPlayerControlled(); }
+    void ReturnControl();
+    void Choose(int Slot);
+    void ToggleControl();
+    void Pilot(FVector2D Axes,bool Run,bool Guard,bool Light,bool Heavy);
+    void JointStrike();
+    void Fuse();
+    void OnPlayerHit(AActor* Other);
+    float Intercept(float Incoming);
+    bool SavePartner(AActor* Source);
+    bool HeavySpirit() const { return Selected==1; }
+    const TCHAR* Nameplate() const { return HeavySpirit()?TEXT("镇岳"):TEXT("玄戟"); }
+    float Vitality() const { return Lives[Selected]; }
+    float VitalityLimit() const { return HeavySpirit()?MountainHP:BladeHP; }
+    float FusionLeft() const { return Fusion; }
+    float WardLeft() const { return Ward; }
+    bool Saved() const { return bRescued; }
+    int PilotHits() const { return ManualHits; }
+    int PairedHits() const { return Paired; }
+    int SyncHits() const { return FollowHits; }
+    int Bond() const { return HeavySpirit()?MountainBond:BladeBond; }
+    float Outgoing() const { return Fusion>0?(HeavySpirit()?1.4f:1.85f):1.f; }
     int PassiveHits() const { return Automatic; }
     int FullHits() const { return Ordered; }
     int WeaponHits() const { return Partial; }
 private:
+    UPROPERTY(Config) float BladeHP=250;
+    UPROPERTY(Config) float MountainHP=360;
+    UPROPERTY(Config) float MountainHeight=750;
+    UPROPERTY(Config) int32 BladeBond=5;
+    UPROPERTY(Config) int32 MountainBond=5;
+    UPROPERTY(Config) float PairCost=40;
+    UPROPERTY(Config) float FusionSeconds=20;
+    UPROPERTY(Config) float RescueCost=30;
+    UPROPERTY(Config) float ManualDamage=34;
+    UPROPERTY(Config) float HammerDamage=65;
+    UPROPERTY(Config) float PairDamage=89;
+    UPROPERTY(Config) float PilotSpeed=435;
+    UPROPERTY(Config) float Handover=.52f;
+    float Lives[2]={};
+    int Selected=0, ManualHits=0, Paired=0, FollowHits=0;
+    bool bRescued=false,bRunning=false,bBrace=false,bManual=false,bPair=false,bSync=false;
+    float BaseHeight=650, Exchange=0, SwapWait=0, Ward=0, Fusion=0, SaveTime=0, AssistWait=0;
+    float LinkWait=0, ChainTime=0, PilotWait=0;
+    FVector2D Orders=FVector2D::ZeroVector;
+    UPROPERTY(Transient) TObjectPtr<class USpringArmComponent> SpiritArm;
+    UPROPERTY(Transient) TObjectPtr<class UCameraComponent> SpiritCamera;
+    UPROPERTY(Transient) TObjectPtr<class UMaterialInstanceDynamic> Embers;
+    float PriorDilation=1;
+    void PilotStep(float Delta,float& Movement);
+    void Assist(float Delta);
+    void SetProfile();
+    void CleanupSlowdown();
+    void FusionStep(float Delta);
     UPROPERTY(Config) FName SpiritId=TEXT("XuanJi");
     UPROPERTY(Config) float Height=650;
     UPROPERTY(Config) float Clearance=174;

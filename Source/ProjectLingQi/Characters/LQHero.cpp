@@ -22,6 +22,7 @@ ALQHero::ALQHero()
     bUseControllerRotationPitch = bUseControllerRotationYaw = bUseControllerRotationRoll = false;
     auto* Movement = GetCharacterMovement();
     Movement->bOrientRotationToMovement = true;
+    Movement->bRunPhysicsWithNoController = true;
     Movement->RotationRate = FRotator(0, 760, 0);
     Movement->MaxAcceleration = 3400.f;
     Movement->BrakingDecelerationWalking = 2900.f;
@@ -149,7 +150,6 @@ void ALQHero::StartRoll(const FVector& Direction)
 
 void ALQHero::UnPossessed()
 {
-    Locked.Reset();
     Combat->Guard(false);
     bRunning = false;
     StopJumping();

@@ -70,6 +70,11 @@ void ALQPlayerController::SetupInputComponent()
     Button(NextKey,&ThisClass::OnNext);
     Button(PreviousKey,&ThisClass::OnPrevious);
     Button(InteractKey,&ThisClass::OnInteract);
+    Button(ControlKey,&ThisClass::OnSwitch);
+    Button(FirstKey,&ThisClass::OnFirst);
+    Button(SecondKey,&ThisClass::OnSecond);
+    Button(PairKey,&ThisClass::OnPair);
+    Button(FusionKey,&ThisClass::OnFuse);
     Button(SummonKey,&ThisClass::OnSummon);
     Button(OrderKey,&ThisClass::OnOrder);
     Button(DuelKey,&ThisClass::OnDuel);
@@ -116,9 +121,36 @@ void ALQPlayerController::OnMove(const FInputActionValue& Input)
     Axes = Input.Get<FVector2D>();
 }
 
+ALQHero* ALQPlayerController::MainHero() const
+{
+    if (auto* Spirit=Cast<ALQGuardian>(GetPawn())) { return Spirit->Partner(); }
+    return Cast<ALQHero>(GetPawn());
+}
+
+bool ALQPlayerController::HandOver(APawn* Next,float Duration)
+{
+    APawn* Previous=GetPawn();
+    if (!Previous || !IsValid(Next) || Next==Previous || !HasAuthority()) { return false; }
+    const FRotator Rotation=GetControlRotation();
+    const bool AutoView=bAutoManageActiveCameraTarget;
+    bAutoManageActiveCameraTarget=false;
+    Possess(Next);
+    if (GetPawn()!=Next)
+    {
+        Possess(Previous);
+        bAutoManageActiveCameraTarget=AutoView;
+        return false;
+    }
+    SetControlRotation(FRotator(Next->IsA<ALQGuardian>()?-17.f:-10.f,Rotation.Yaw,0));
+    SetViewTargetWithBlend(Next,Duration,VTBlend_Cubic,0.f,true);
+    bAutoManageActiveCameraTarget=AutoView;
+    UE_LOG(LogTemp,Display,TEXT("LQ_BOND control=%s"),*Next->GetClass()->GetName());
+    return true;
+}
+
 void ALQPlayerController::OnLook(const FInputActionValue& Input)
 {
-    if (const auto* Hero = Cast<ALQHero>(GetPawn()); Hero && Hero->FocusTarget()) { return; }
+    if (const auto* Hero = MainHero(); Hero && Hero->FocusTarget()) { return; }
     const FVector2D Mouse = Input.Get<FVector2D>();
     AddYawInput(Mouse.X * LookSensitivity);
     AddPitchInput(-Mouse.Y * LookSensitivity);
@@ -132,8 +164,8 @@ void ALQPlayerController::UpdateAim(ALQHero& Hero, float Delta)
         if (bToggle) { Hero.SetTarget(Hero.FocusTarget() ? nullptr : Enemy); }
         if (Hero.FocusTarget() && Mode->State()==ELQDuel::Active)
         {
-            const double Yaw=(Enemy->GetActorLocation()-Hero.GetActorLocation()).Rotation().Yaw;
-            SetControlRotation(FMath::RInterpTo(GetControlRotation(),FRotator(Mode->InStreet()?-9.f:-18.f,Yaw,0),Delta,12.f));
+            const double Yaw=(Enemy->GetActorLocation()-GetPawn()->GetActorLocation()).Rotation().Yaw;
+            SetControlRotation(FMath::RInterpTo(GetControlRotation(),FRotator(GetPawn()!=&Hero?-18.f:Mode->InStreet()?-9.f:-18.f,Yaw,0),Delta,12.f));
         }
         return;
     }
@@ -195,6 +227,12 @@ void ALQPlayerController::ProcessPlayerInput(const float DeltaTime, const bool b
     static const bool bDuelSmoke = FParse::Param(FCommandLine::Get(),TEXT("LingQiDuel"));
     static const bool bLevelSmoke=FParse::Param(FCommandLine::Get(),TEXT("LingQiLevel"));
     static const bool bGuardianSmoke=FParse::Param(FCommandLine::Get(),TEXT("LingQiGuardian"));
+    static const bool bBondSmoke=FParse::Param(FCommandLine::Get(),TEXT("LingQiBond"));
+    if (bBondSmoke && IsLocalController())
+    {
+        BondSmoke.Step(*this,{ForwardKey,RunKey,LightKey,HeavyKey,InteractKey,GuardKey,SummonKey,OrderKey,
+            ControlKey,FirstKey,SecondKey,PairKey,FusionKey});
+    }
     if (bGuardianSmoke && IsLocalController())
     {
         GuardianSmoke.Step(*this,{ForwardKey,RunKey,LightKey,HeavyKey,InteractKey,GuardKey,SummonKey,OrderKey});
@@ -235,7 +273,7 @@ void ALQPlayerController::PostProcessInput(const float DeltaTime, const bool bGa
     // 同帧先合并方向，再做动作仲裁，避免按键绑定顺序改变闪避方向。
     if (!bGamePaused && !IsMoveInputIgnored())
     {
-        if (auto* Hero = Cast<ALQHero>(GetPawn()))
+        if (auto* Hero = MainHero())
         {
             auto* Mode=GetWorld()->GetAuthGameMode<ALQGameMode>();
             if (bInteract && Mode && Mode->InStreet()) { Mode->Seal(Hero); bInteract=false; }
@@ -247,12 +285,22 @@ void ALQPlayerController::PostProcessInput(const float DeltaTime, const bool bGa
                 UpdateAim(*Hero,DeltaTime);
                 if (Hero->Ally() && Hero->Stats()->Health()>0)
                 {
-                    if (bSummon) { Hero->Ally()->Toggle(); }
+                    auto* Spirit=Hero->Ally();
+                    if (Slot>=0) { Spirit->Choose(Slot); }
+                    if (bSwitch) { Spirit->ToggleControl(); }
+                    else if (bFuse) { Spirit->Fuse(); }
+                    else if (bPair) { Spirit->JointStrike(); }
+                    else if (bSummon) { Hero->Ally()->Toggle(); }
                     else if (bOrder) { Hero->Ally()->Command(); }
                 }
-                Hero->Stats()->Guard(bGuardHeld && !Hero->IsDodging() && Hero->GetCharacterMovement()->IsMovingOnGround());
-                if ((bLightEdge || bHeavyEdge) && !bDodgeEdge && !bGuardHeld) { Hero->Attack(bHeavyEdge); }
-                Hero->Drive(Axes, bRunHeld, bJumpEdge, bDodgeEdge);
+                if (auto* Spirit=Cast<ALQGuardian>(GetPawn()))
+                { Spirit->Pilot(Axes,bRunHeld,bGuardHeld,bLightEdge,bHeavyEdge); }
+                else
+                {
+                    Hero->Stats()->Guard(bGuardHeld && !Hero->IsDodging() && Hero->GetCharacterMovement()->IsMovingOnGround());
+                    if ((bLightEdge || bHeavyEdge) && !bDodgeEdge && !bGuardHeld) { Hero->Attack(bHeavyEdge); }
+                    Hero->Drive(Axes, bRunHeld, bJumpEdge, bDodgeEdge);
+                }
             }
         }
     }
@@ -260,6 +308,8 @@ void ALQPlayerController::PostProcessInput(const float DeltaTime, const bool bGa
     bRunHeld = bJumpEdge = bDodgeEdge = false;
     bLightEdge = bHeavyEdge = false;
     bGuardHeld = bToggle = bInteract = false;
+    Slot=-1;
+    bSwitch=bPair=bFuse=false;
     bSummon = bOrder = false;
     bDuel = bRanged = bArmored = false;
     Cycle = 0;

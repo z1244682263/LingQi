@@ -25,6 +25,7 @@ public:
     const TCHAR* Title() const;
     ULQCombatComponent* Stats() const { return Combat; }
     float Warning() const;
+    void StaggerFor(float Seconds) { Prepare=0; Stun=FMath::Max(Stun,Seconds); }
     bool Coiling() const { return CastLeft>0; }
     int Eruptions() const { return Strikes; }
 private:

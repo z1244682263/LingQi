@@ -7,6 +7,7 @@
 #include "Tests/DuelSmoke.h"
 #include "Tests/LevelSmoke.h"
 #include "Tests/GuardianSmoke.h"
+#include "Tests/BondSmoke.h"
 #include "LQPlayerController.generated.h"
 
 class UInputMappingContext;
@@ -17,6 +18,9 @@ class PROJECTLINGQI_API ALQPlayerController : public APlayerController
 {
     GENERATED_BODY()
 
+public:
+    class ALQHero* MainHero() const;
+    bool HandOver(APawn* Next,float Duration);
 protected:
     virtual void SetupInputComponent() override;
     virtual void BeginPlay() override;
@@ -52,6 +56,11 @@ private:
     UPROPERTY(Config) FName LockKey = TEXT("MiddleMouseButton");
     UPROPERTY(Config) FName NextKey = TEXT("MouseScrollDown");
     UPROPERTY(Config) FName PreviousKey = TEXT("MouseScrollUp");
+    UPROPERTY(Config) FName ControlKey = TEXT("Z");
+    UPROPERTY(Config) FName FirstKey = TEXT("One");
+    UPROPERTY(Config) FName SecondKey = TEXT("Two");
+    UPROPERTY(Config) FName PairKey = TEXT("R");
+    UPROPERTY(Config) FName FusionKey = TEXT("X");
     UPROPERTY(Config) FName SummonKey = TEXT("Q");
     UPROPERTY(Config) FName OrderKey = TEXT("E");
     UPROPERTY(Config) FName InteractKey = TEXT("F");
@@ -67,12 +76,20 @@ private:
     FLQDuelSmoke DuelSmoke;
     FLQLevelSmoke LevelSmoke;
     FLQGuardianSmoke GuardianSmoke;
+    FLQBondSmoke BondSmoke;
     FVector2D Axes = FVector2D::ZeroVector;
     bool bRunHeld = false;
     bool bJumpEdge = false;
     bool bDodgeEdge = false;
     bool bLightEdge = false, bHeavyEdge = false;
     bool bGuardHeld = false, bToggle = false, bInteract = false;
+    bool bSwitch=false,bPair=false,bFuse=false;
+    int32 Slot=-1;
+    void OnSwitch() { bSwitch=true; }
+    void OnFirst() { Slot=0; }
+    void OnSecond() { Slot=1; }
+    void OnPair() { bPair=true; }
+    void OnFuse() { bFuse=true; }
     bool bSummon = false, bOrder = false;
     bool bDuel = false, bRanged = false, bArmored = false;
     int32 Cycle = 0;

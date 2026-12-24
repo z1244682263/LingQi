@@ -80,6 +80,7 @@ void ALQGuardian::MakeVisual()
     P.Gold=FFinish(0xf3d39c,.41,.7);
     P.Stone=FFinish(0xfb4616,.36,.3);
     auto* Ember=UMaterialInstanceDynamic::Create(Fire,this);
+    Embers=Ember;
     Ember->SetVectorParameterValue(TEXT("Dye"),FLinearColor(.95f,.036f,.005f));
     Ember->SetScalarParameterValue(TEXT("Radiance"),4.1f);
     auto* Sigil=UMaterialInstanceDynamic::Create(Fire,this);

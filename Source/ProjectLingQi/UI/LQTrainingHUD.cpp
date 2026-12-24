@@ -3,6 +3,7 @@
 #include "Characters/LQHero.h"
 #include "AI/LQRevenant.h"
 #include "Core/LQGameMode.h"
+#include "Core/LQPlayerController.h"
 #include "Combat/LQCombatComponent.h"
 #include "World/LQTrainingDummy.h"
 #include "World/LQOldStreet.h"
@@ -55,7 +56,8 @@ void ALQTrainingHUD::DrawHUD()
 {
     Super::DrawHUD();
     if (!Canvas || !PlayerOwner || !GEngine) { return; }
-    auto* Hero = Cast<ALQHero>(PlayerOwner->GetPawn());
+    auto* PC=Cast<ALQPlayerController>(PlayerOwner);
+    auto* Hero=PC?PC->MainHero():nullptr;
     if (!Hero) { return; }
     auto* Stats = Hero->Stats();
     const float W = Canvas->SizeX, H = Canvas->SizeY;
@@ -98,14 +100,32 @@ void ALQTrainingHUD::DrawHUD()
     Label(bStory ? TEXT("壹") : Enemy ? TEXT("对决") : TEXT("演武"),W-49*S,51*S,.92f,Gilt,1);
     if (const auto* Ally=Hero->Ally())
     {
-        DrawRect(Ink,30*S,130*S,310*S,49*S);
-        DrawRect(Ally->Summoned()?Vermilion:Gilt,30*S,130*S,3*S,49*S);
-        Label(Ally->Prompt(),44*S,144*S,.97f,Gilt);
-        Label(Ally->Summoned()?TEXT("Q  收回"):TEXT("Q  召唤  18"),44*S,165*S,.9f,Parchment);
-        const float Wait=Ally->CommandDelay();
-        FString Command=Wait>0 ? FString::Printf(TEXT("E  冷却 %.1f 秒"),Wait) :
-            Ally->Summoned()?TEXT("E  裂魂斩  16"):TEXT("E  灵戟破甲  22");
-        Label(Command,325*S,165*S,.9f,Wait>0?SpiritBlue:Parchment,1);
+        const bool Fused=Ally->FusionLeft()>0;
+        const bool Manual=Ally->Driven();
+        const FLinearColor Accent=Ally->HeavySpirit()?SpiritBlue:Vermilion;
+        DrawRect(Ink,30*S,130*S,310*S,94*S);
+        DrawRect(Accent,30*S,130*S,3*S,94*S);
+        Label(Ally->Prompt(),44*S,145*S,.96f,Gilt);
+        Bar(44*S,159*S,215*S,5*S,Ally->Vitality()/FMath::Max(1.f,Ally->VitalityLimit()),Accent);
+        Label(FString::Printf(TEXT("灵体 %d"),FMath::CeilToInt(Ally->Vitality())),325*S,161*S,.8f,Parchment,1);
+        if (Fused)
+        {
+            Label(Ally->HeavySpirit()?TEXT("重甲    大幅减伤"):TEXT("狂战    大幅增伤"),44*S,184*S,.95f,Gilt);
+            Label(TEXT("融合期间由主角操控"),44*S,206*S,.85f,Parchment);
+        }
+        else
+        {
+            Label(Ally->Summoned()?TEXT("Q  收回"):TEXT("Q  召唤  18"),44*S,184*S,.9f,Parchment);
+            const float Wait=Ally->CommandDelay();
+            FString Command=Wait>0 ? FString::Printf(TEXT("E  冷却 %.1f 秒"),Wait) :
+                !Ally->Summoned()?TEXT("E  破甲  22"):Ally->HeavySpirit()?TEXT("E  震击  16"):TEXT("E  裂魂斩  16");
+            Label(Command,325*S,184*S,.9f,Wait>0?SpiritBlue:Parchment,1);
+            Label(TEXT("1  玄戟     2  镇岳"),44*S,207*S,.87f,Parchment);
+            Label(Manual?TEXT("Z  切回主角"):TEXT("Z  操控守护灵"),325*S,207*S,.87f,Gilt,1);
+            DrawRect(Ink,30*S,229*S,310*S,29*S);
+            Label(TEXT("R  合击  40"),44*S,243*S,.86f,Ally->Summoned() && Stats->Resonance()>=40?Gilt:Parchment);
+            Label(TEXT("X  融合  100"),325*S,243*S,.86f,Stats->Resonance()>=100?Gilt:Parchment,1);
+        }
     }
     bool bCanDrill = false;
     float Warning = -1;
@@ -234,8 +254,9 @@ void ALQTrainingHUD::DrawHUD()
         TEXT("WASD  移动     Shift  奔跑     空格  闪避     C  跳跃");
     DrawRect(Ink,30*S,H-82*S,366*S,51*S);
     DrawRect(Gilt,30*S,H-82*S,3*S,51*S);
-    Label(bStory?TEXT("左键  轻击     右键  重击     中键  切换锁定"):TEXT("左键  轻击     右键  重击     中键  锁定     滚轮  切换"),46*S,H-68*S,.89f,Parchment);
-    Label(Enemy ? TEXT("Ctrl  格挡 / 弹反     空格  闪避     C  跳跃") : Training,
+    const bool Pilot=Hero->Ally() && Hero->Ally()->Driven();
+    Label(Pilot?TEXT("左键  横扫     右键  重击  7     Ctrl  强力格挡"):bStory?TEXT("左键  轻击     右键  重击     中键  切换锁定"):TEXT("左键  轻击     右键  重击     中键  锁定     滚轮  切换"),46*S,H-68*S,.89f,Parchment);
+    Label(Pilot?TEXT("WASD  移动     Shift  奔跑     Z  切回主角"):Enemy ? TEXT("Ctrl  格挡 / 弹反     空格  闪避     C  跳跃") : Training,
         46*S,H-45*S,.89f,bCanDrill ? Gilt : Parchment);
     if (bStory)
     {

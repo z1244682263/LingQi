@@ -2,6 +2,8 @@
 #include "Audio/LQSoundBank.h"
 
 #include "CollisionQueryParams.h"
+#include "Characters/LQHero.h"
+#include "Guardian/LQGuardian.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 
@@ -137,6 +139,20 @@ bool ULQCombatComponent::Receive(AActor* Source, float RawDamage,bool bBreaker)
         Spend(Stamina);
         LastResponse = ELQResponse::Broken;
         Guard(false);
+    }
+    if (auto* Hero=Cast<ALQHero>(GetOwner()); Hero && Hero->Ally())
+    {
+        auto* Ally=Hero->Ally();
+        RawDamage=Ally->Intercept(RawDamage);
+        if (RawDamage>=HP && Ally->SavePartner(Source))
+        {
+            StopAttack();
+            HP=MaxHP*.35f;
+            InvulnerableFrom=LastEvent;
+            InvulnerableUntil=LastEvent+1.8;
+            return false;
+        }
+        if (RawDamage<=0) { LastResponse=ELQResponse::Guard; return false; }
     }
     const bool bProtected=Armor>0 && FVector::DotProduct(Toward,GetOwner()->GetActorForwardVector())>0;
     bLift=bBreaker && MaxArmor==0;
@@ -276,7 +292,11 @@ void ULQCombatComponent::Trace(const FLQStrike& Move, float From, float To)
             Sight.AddIgnoredActor(Target);
             if (GetWorld()->LineTraceTestByChannel(Owner->GetActorLocation(),Hit.ImpactPoint,ECC_Visibility,Sight)) { continue; }
             Touched.Add(Target);
-            Victim->Receive(Owner,BaseDamage*Move.Power*DamageScale,Move.Power>=BreakPower);
+            auto* Hero=Cast<ALQHero>(Owner);
+            auto* Link=Hero?Hero->Ally():nullptr;
+            const float Power=BaseDamage*Move.Power*DamageScale*(Link?Link->Outgoing():1.f);
+            if (Victim->Receive(Owner,Power,Move.Power>=BreakPower) && Link)
+            { Link->OnPlayerHit(Target); }
         }
     }
 }

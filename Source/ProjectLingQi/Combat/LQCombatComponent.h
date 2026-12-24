@@ -61,6 +61,7 @@ public:
     bool Sprint(float Delta);
     ELQResponse Response() const { return LastResponse; }
     float ResponseAge() const;
+    void AddResonance(float Amount) { Charge=FMath::Clamp(Charge+Amount,0.f,MaxCharge); }
     float Resonance() const { return Charge; }
     float ResonanceLimit() const { return MaxCharge; }
     bool UseSpirit(float Amount)
