@@ -38,6 +38,28 @@ ALQGuardian::ALQGuardian()
     Fire=B.Object;
 }
 
+// The adversary owns targeting, timers and damage. This actor only renders its summoned spirit.
+void ALQGuardian::ShowEcho(FVector Location,FRotator Rotation,float Delta,float Remaining,float Duration)
+{
+    if (!Body)
+    {
+        Selected=1;
+        SetActorLocationAndRotation(Location,Rotation);
+        Change(ELQPresence::Forming);
+        SetActorTickEnabled(false);
+    }
+    SetActorLocationAndRotation(FMath::VInterpTo(GetActorLocation(),Location,Delta,6),
+        FMath::RInterpTo(GetActorRotation(),Rotation,Delta,8));
+    Time+=Delta;
+    Elapsed+=Delta;
+    bOrder=true;
+    if (Windup>0 && Remaining<=0) { RecoveryLeft=.39f; }
+    Windup=Remaining;
+    WindupTotal=Duration;
+    RecoveryLeft=FMath::Max(0.f,RecoveryLeft-Delta);
+    Animate(Delta,0);
+}
+
 void ALQGuardian::Bind(ALQHero* InHero)
 {
     Hero=InHero;
@@ -218,7 +240,7 @@ void ALQGuardian::Toggle()
     Repath=.16f;
     Change(ELQPresence::Forming);
     ULQSoundBank::Emit(this,ELQCue::Summon,.83f);
-    UE_LOG(LogTemp,Display,TEXT("LQ_GUARD summon %s at %s"),*SpiritId.ToString(),*Goal.ToString());
+    UE_LOG(LogTemp,Display,TEXT("LQ_GUARD summon %s at %s"),HeavySpirit()?TEXT("ZhenYue"):*SpiritId.ToString(),*Goal.ToString());
 }
 
 void ALQGuardian::Command()

@@ -52,6 +52,17 @@ void ALQRevenant::BeginPlay()
         Combat->EquipArmor(1,.8f);
         MakeSerpent();
     }
+    if (Kind==ELQEnemyStyle::Warlord)
+    {
+        SetActorScale3D(FVector(1.24));
+        Speed=415;
+        MeleeRange=149;
+        HealthLimit=TrialHP;
+        Stagger=.21f;
+        Combat->EquipArmor(2,.72f);
+        ApplyStance();
+        MakeWarning();
+    }
     GetCharacterMovement()->MaxWalkSpeed=Speed;
     Combat->ResetState(HealthLimit);
     Avatar->Assemble(Combat->Pose().Length,true,Kind);
@@ -67,6 +78,7 @@ const TCHAR* ALQRevenant::Title() const
 {
     if (Kind==ELQEnemyStyle::Ranged) { return TEXT("引魂术士"); }
     if (Kind==ELQEnemyStyle::Armored) { return TEXT("铁甲卫"); }
+    if (Kind==ELQEnemyStyle::Warlord) { return TEXT("葬魂将军 · 阎烈"); }
     if (Kind==ELQEnemyStyle::Serpent) { return TEXT("缚虺将军"); }
     return TEXT("执刃亡灵");
 }
@@ -74,7 +86,7 @@ const TCHAR* ALQRevenant::Title() const
 float ALQRevenant::Warning() const
 {
     if (Coiling()) { return 1-CastLeft/CastDuration; }
-    if (Prepare>0) { return (Windup-Prepare)/(Windup+(Kind==ELQEnemyStyle::Ranged?0.f:Combat->HeavyWindup())); }
+    if (Prepare>0) { return (Windup-Prepare)/(Windup+((Kind==ELQEnemyStyle::Ranged || (Kind==ELQEnemyStyle::Warlord && Step<2))?0.f:Combat->HeavyWindup())); }
     if (Combat->WindingUp()) { return (Windup+Combat->AttackAge())/(Windup+Combat->HeavyWindup()); }
     return -1;
 }
@@ -115,6 +127,15 @@ void ALQRevenant::Think(float DeltaSeconds)
             if (auto* Bolt=GetWorld()->SpawnActor<ALQSpiritBolt>(ALQSpiritBolt::StaticClass(),Origin,Aim.Rotation(),Params))
             { Bolt->Fire(Aim,BoltSpeed,BoltPower); }
             Ready=Recovery;
+        }
+        else if (Prepare<=0 && Kind==ELQEnemyStyle::Warlord)
+        {
+            if (Combat->Request(Step<2?ELQAttack::Light:ELQAttack::Heavy))
+            {
+                Ready=Recovery;
+                Step=(Step+1)%3;
+                ApplyStance();
+            }
         }
         else if (Prepare<=0 && Combat->Request(ELQAttack::Heavy)) { Ready=Recovery; }
         return;
@@ -167,6 +188,7 @@ void ALQRevenant::Think(float DeltaSeconds)
 void ALQRevenant::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    if (Kind==ELQEnemyStyle::Warlord) { TickWarlord(DeltaSeconds); }
     if (Spirit) { TickSerpent(DeltaSeconds); }
     Think(DeltaSeconds);
     Combat->Advance(DeltaSeconds);

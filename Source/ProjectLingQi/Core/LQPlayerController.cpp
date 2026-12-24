@@ -228,6 +228,11 @@ void ALQPlayerController::ProcessPlayerInput(const float DeltaTime, const bool b
     static const bool bLevelSmoke=FParse::Param(FCommandLine::Get(),TEXT("LingQiLevel"));
     static const bool bGuardianSmoke=FParse::Param(FCommandLine::Get(),TEXT("LingQiGuardian"));
     static const bool bBondSmoke=FParse::Param(FCommandLine::Get(),TEXT("LingQiBond"));
+    static const bool bTrialSmoke=FParse::Param(FCommandLine::Get(),TEXT("LingQiTrial"));
+    if (bTrialSmoke && IsLocalController())
+    {
+        TrialSmoke.Step(*this,{ForwardKey,RunKey,LightKey,HeavyKey,InteractKey,DuelKey,SecondKey,SummonKey,DodgeKey,FusionKey});
+    }
     if (bBondSmoke && IsLocalController())
     {
         BondSmoke.Step(*this,{ForwardKey,RunKey,LightKey,HeavyKey,InteractKey,GuardKey,SummonKey,OrderKey,

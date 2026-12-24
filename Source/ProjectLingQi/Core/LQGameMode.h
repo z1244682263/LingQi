@@ -23,6 +23,12 @@ public:
     int32 Stage() const { return Zone; }
     bool InStreet() const { return Street!=nullptr; }
     bool Finished() const { return bComplete; }
+    bool Trial() const { return bTrial; }
+    bool TrialFailed() const { return bTrialFailed; }
+    bool SaveError() const { return bSaveError; }
+    bool CanTrial() const;
+    bool MaySign() const;
+    int MountainRank() const;
     bool CanSeal(const ALQHero* Hero) const;
     void Seal(ALQHero* Hero);
     ELQDuel State() const { return Duel; }
@@ -30,6 +36,16 @@ public:
     virtual AActor* ChoosePlayerStart_Implementation(AController* Player) override;
 
 private:
+    friend struct FLQTrialSmoke;
+    UPROPERTY(Transient) TObjectPtr<class ULQContract> Contract;
+    FString SlotName;
+    bool bTrial=false,bTrialFailed=false,bReadOnly=false,bSaveError=false;
+    void LoadContract();
+    void SaveContract();
+    bool Sign(ALQHero* Hero);
+    void AwardMastery(const ALQHero* Hero,int Index);
+    void StartTrial(ALQHero* Hero);
+    void TickTrial(ALQHero* Hero,float Delta);
     void TickStreet(float Delta);
     UPROPERTY(Transient) TObjectPtr<ALQOldStreet> Street;
     int32 Zone=0;

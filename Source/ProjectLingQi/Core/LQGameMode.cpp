@@ -1,5 +1,6 @@
 #include "Core/LQGameMode.h"
 #include "Audio/LQSoundBank.h"
+#include "Core/LQContract.h"
 
 #include "Characters/LQHero.h"
 #include "AI/LQRevenant.h"
@@ -28,6 +29,7 @@ ALQGameMode::ALQGameMode()
 
 void ALQGameMode::BeginDuel(ALQHero* Hero, ELQEnemyStyle Type)
 {
+    if (Street && Type==ELQEnemyStyle::Blade) { StartTrial(Hero); return; }
     if (Street || !CourtStart || Duel!=ELQDuel::Training || !Hero || Hero->Stats()->Health()<=0 ||
         Hero->IsDodging() || Hero->Stats()->IsAttacking()) { return; }
     const FVector Start(140,0,100), End(1190,0,100);
@@ -90,6 +92,7 @@ void ALQGameMode::InitGame(const FString& MapName, const FString& Options, FStri
     if (!FParse::Param(Line,TEXT("LingQiTraining")) && !FParse::Param(Line,TEXT("LingQiSmoke")) &&
         !FParse::Param(Line,TEXT("LingQiCombat")) && !FParse::Param(Line,TEXT("LingQiDuel")))
     {
+        LoadContract();
         Street=GetWorld()->SpawnActor<ALQOldStreet>();
         if (Street && Street->Build())
         {
@@ -139,8 +142,10 @@ bool ALQGameMode::CanSeal(const ALQHero* Hero) const
 
 void ALQGameMode::Seal(ALQHero* Hero)
 {
+    if (Sign(Hero)) { return; }
     if (bComplete)
     {
+        bTrialFailed=false;
         bComplete=false;
         Zone=0;
         Street->SetProgress(0);
@@ -152,6 +157,8 @@ void ALQGameMode::Seal(ALQHero* Hero)
     {
         Hero->ResetGuardian();
         bComplete=true;
+        Contract->bSealed=true;
+        SaveContract();
         ULQSoundBank::Emit(Hero,ELQCue::Seal,.76f);
         Hero->Stats()->Guard(false);
         UE_LOG(LogTemp,Display,TEXT("LQ_STREET sealed at %.0f"),Hero->GetActorLocation().X);
@@ -163,7 +170,9 @@ void ALQGameMode::TickStreet(float Delta)
     using namespace LQStreet;
     auto* Controller=Cast<ALQPlayerController>(GetWorld()->GetFirstPlayerController());
     auto* Hero=Controller?Controller->MainHero():nullptr;
-    if (!Hero || bComplete || Zone>=3) { return; }
+    if (!Hero || bComplete) { return; }
+    if (bTrial) { TickTrial(Hero,Delta); return; }
+    if (Zone>=3) { return; }
     const double Height=Zone==2?Top:0;
     if (Duel==ELQDuel::Training)
     {
@@ -185,6 +194,7 @@ void ALQGameMode::TickStreet(float Delta)
         if (Hero->Stats()->Health()<=0) { Duel=ELQDuel::Defeat; }
         else if (Enemy->Stats()->Health()<=0) { Duel=ELQDuel::Victory; }
         else { return; }
+        if (Duel==ELQDuel::Victory) { AwardMastery(Hero,Zone); }
         ResetIn=Duel==ELQDuel::Victory?1.3f:2.3f;
         Hero->SetTarget(nullptr);
         Hero->ResetGuardian();

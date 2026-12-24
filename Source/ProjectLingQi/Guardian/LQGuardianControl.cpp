@@ -41,9 +41,18 @@ void ALQGuardian::SetProfile()
     Glow->SetLightColor(Color);
 }
 
+int ALQGuardian::Bond() const
+{
+    const auto* Mode=GetWorld()->GetAuthGameMode<ALQGameMode>();
+    if (!HeavySpirit()) { return BladeBond; }
+    return Mode && Mode->InStreet()?Mode->MountainRank():MountainBond;
+}
+
 void ALQGuardian::Choose(int Slot)
 {
     if (Slot<0 || Slot>=2 || Selected==Slot || !Hero.IsValid()) { return; }
+    const auto* Mode=GetWorld()->GetAuthGameMode<ALQGameMode>();
+    if (Slot==1 && Mode && !Mode->MountainRank()) { Hint(TEXT("封印古槐后完成镇岳试炼")); return; }
     if (Fusion>0 || Windup>0 || SwapWait>0 || State==ELQPresence::Weapon || Exchange>0)
     { Hint(TEXT("当前动作结束后再切灵")); return; }
     if (Lives[Slot]<=0) { Hint(TEXT("灵体破碎    本场不可用")); return; }
@@ -161,7 +170,7 @@ void ALQGuardian::OnPlayerHit(AActor* Other)
 {
     if (!Hero.IsValid() || !Other) { return; }
     if (Fusion<=0 && (Summoned() || Other->IsA<ALQRevenant>())) { Hero->Stats()->AddResonance(14); }
-    if (State!=ELQPresence::Manifest || Driven() || LinkWait>0 || (Windup>0 && (bOrder || bManual)) ||
+    if (State!=ELQPresence::Manifest || Bond()<2 || Driven() || LinkWait>0 || (Windup>0 && (bOrder || bManual)) ||
         Other!=Target() || !CanReach(Other,GetActorLocation()+FVector(0,0,110),Reach)) { return; }
     if (Windup<=0) { Swing(Other,false); }
     else if (Victim.Get()!=Other) { return; }
@@ -209,7 +218,7 @@ float ALQGuardian::Intercept(float Incoming)
 bool ALQGuardian::SavePartner(AActor* Source)
 {
     auto* Boss=Cast<ALQRevenant>(Source);
-    if (!Boss || Boss->Style()!=ELQEnemyStyle::Serpent || bRescued || Bond()<3 || State!=ELQPresence::Manifest ||
+    if (!Boss || (Boss->Style()!=ELQEnemyStyle::Serpent && Boss->Style()!=ELQEnemyStyle::Warlord) || bRescued || Bond()<3 || State!=ELQPresence::Manifest ||
         !Hero.IsValid() || !Hero->Stats()->UseSpirit(RescueCost)) { return false; }
     bRescued=true;
     Ward=1.8f;

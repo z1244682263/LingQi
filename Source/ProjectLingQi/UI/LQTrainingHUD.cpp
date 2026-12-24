@@ -86,14 +86,27 @@ void ALQTrainingHUD::DrawHUD()
     const FVector Site=Hero->GetActorLocation();
     const TCHAR* Place=Site.X<LQStreet::StairX?TEXT("幽灯旧巷"):Site.X<LQStreet::Landing?TEXT("登山石阶"):TEXT("封槐台");
     Label(bStory?Place:TEXT("试剑庭"),W-177*S,50*S,1.12f,Parchment);
+    if (bStory && Mode->SaveError())
+    { Label(TEXT("契约未能保存    当前进度仅本次有效"),W*.5f,H-18*S,.9f,Vermilion,.5f); }
     if (bStory && Mode->Finished())
     {
-        DrawRect(Ink,W*.5f-237*S,H*.38f-72*S,474*S,144*S);
-        DrawRect(Gilt,W*.5f-237*S,H*.38f-72*S,474*S,2*S);
-        Label(TEXT("第一关    幽灯旧巷"),W*.5f,H*.38f-42*S,1.05f,Parchment,.5f);
-        Label(TEXT("古槐已封    挑战完成"),W*.5f,H*.38f-3*S,1.99f,Gilt,.5f);
-        Label(TEXT("F    重新挑战"),W*.5f,H*.38f+42*S,1.05f,Parchment,.5f);
+        const bool Proof=Mode->MaySign();
+        const bool Failed=Mode->TrialFailed();
+        const bool Signed=Mode->MountainRank()>0;
+        DrawRect(Ink,W*.5f-275*S,H*.42f-106*S,550*S,212*S);
+        DrawRect(Gilt,W*.5f-275*S,H*.42f-106*S,550*S,2*S);
+        Label(TEXT("第一关    幽灯旧巷    /    封槐台"),W*.5f,H*.42f-79*S,1.03f,Parchment,.5f);
+        Label(Proof?TEXT("镇岳认可了你的实力"):Failed?TEXT("试炼未过"):Signed?TEXT("契约已成    镇岳"):TEXT("古槐已封    获得镇山印"),
+            W*.5f,H*.42f-39*S,1.75f,Gilt,.5f);
+        Label(Signed?FString::Printf(TEXT("羁绊 %d 级    携镇岳战胜不同对手提升羁绊"),Mode->MountainRank()):
+            FString(TEXT("镇岳曾为守城孤身断后，至今仍被困在阎烈的战阵中。")),W*.5f,H*.42f+2*S,1.f,Parchment,.5f);
+        Label(Proof?TEXT("F    签订契约，解锁镇岳"):TEXT("T    挑战葬魂将军 · 阎烈"),W*.5f,H*.42f+43*S,1.19f,Gilt,.5f);
+        Label(Proof?TEXT("镇岳能代受伤害，以震击打断敌人"):TEXT("F    从头挑战第一关"),W*.5f,H*.42f+78*S,.96f,Parchment,.5f);
         return;
+    }
+    if (bStory && Mode->CanTrial())
+    {
+        Label(Mode->MaySign()?TEXT("F    签约镇岳"):TEXT("T    前往封槐台试炼"),W-31*S,91*S,.96f,Gilt,1);
     }
     const auto State=Mode ? Mode->State() : ELQDuel::Training;
     auto* Enemy=Mode ? Mode->Opponent() : nullptr;
@@ -105,7 +118,8 @@ void ALQTrainingHUD::DrawHUD()
         const FLinearColor Accent=Ally->HeavySpirit()?SpiritBlue:Vermilion;
         DrawRect(Ink,30*S,130*S,310*S,94*S);
         DrawRect(Accent,30*S,130*S,3*S,94*S);
-        Label(Ally->Prompt(),44*S,145*S,.96f,Gilt);
+        Label(Ally->Prompt(),44*S,145*S,.91f,Gilt);
+        Label(FString::Printf(TEXT("羁绊 %d"),Ally->Bond()),325*S,145*S,.78f,Parchment,1);
         Bar(44*S,159*S,215*S,5*S,Ally->Vitality()/FMath::Max(1.f,Ally->VitalityLimit()),Accent);
         Label(FString::Printf(TEXT("灵体 %d"),FMath::CeilToInt(Ally->Vitality())),325*S,161*S,.8f,Parchment,1);
         if (Fused)
@@ -120,7 +134,7 @@ void ALQTrainingHUD::DrawHUD()
             FString Command=Wait>0 ? FString::Printf(TEXT("E  冷却 %.1f 秒"),Wait) :
                 !Ally->Summoned()?TEXT("E  破甲  22"):Ally->HeavySpirit()?TEXT("E  震击  16"):TEXT("E  裂魂斩  16");
             Label(Command,325*S,184*S,.9f,Wait>0?SpiritBlue:Parchment,1);
-            Label(TEXT("1  玄戟     2  镇岳"),44*S,207*S,.87f,Parchment);
+            Label(bStory && !Mode->MountainRank()?TEXT("1  玄戟    2  待签约"):TEXT("1  玄戟     2  镇岳"),44*S,207*S,.87f,Parchment);
             Label(Manual?TEXT("Z  切回主角"):TEXT("Z  操控守护灵"),325*S,207*S,.87f,Gilt,1);
             DrawRect(Ink,30*S,229*S,310*S,29*S);
             Label(TEXT("R  合击  40"),44*S,243*S,.86f,Ally->Summoned() && Stats->Resonance()>=40?Gilt:Parchment);
@@ -163,6 +177,10 @@ void ALQTrainingHUD::DrawHUD()
         }
         Label(FString::Printf(TEXT("%.0f / %.0f"),Foe->Health(),Foe->MaxHealth()),W*.5f+156*S,48*S,1.f,Gilt,1);
         Bar(W*.5f-156*S,64*S,312*S,6*S,Foe->Health()/Foe->MaxHealth(),Vermilion);
+        if (Mode->Trial())
+        {
+            Label(Enemy->Reinforced()?TEXT("贰    巨灵降阵"):TEXT("壹    连击突袭"),W*.5f,94*S,.99f,Gilt,.5f);
+        }
         Warning=Enemy->Warning();
         FVector2D Point;
         if (PlayerOwner->ProjectWorldLocationToScreen(Enemy->GetActorLocation()+FVector(0,0,Enemy->Style()==ELQEnemyStyle::Serpent?194:129),Point,true))
@@ -183,6 +201,11 @@ void ALQTrainingHUD::DrawHUD()
             Label(bWon?TEXT("挑战成功"):TEXT("战败"),W*.5f,H*.27f-10*S,1.86f,bWon?Gilt:Parchment,.5f);
             if (bStory)
             {
+                if (Mode->Trial())
+                {
+                    Label(bWon?TEXT("试炼通过"):TEXT("按 T 可再次挑战"),W*.5f,H*.27f+19*S,1.f,Parchment,.5f);
+                    return;
+                }
                 Label(bWon?TEXT("封锁解除    气血已回复"):TEXT("即将在本段起点复活"),W*.5f,H*.27f+19*S,1.f,Parchment,.5f);
                 return;
             }
@@ -229,7 +252,7 @@ void ALQTrainingHUD::DrawHUD()
     if (Warning>=0)
     {
         DrawRect(Ink,W*.5f-104*S,H-104*S,208*S,45*S);
-        Label(Enemy && Enemy->Coiling()?TEXT("蛇袭    闪出红圈"):TEXT("来袭"),W*.5f,H-89*S,1.1f,Parchment,.5f);
+        Label(Enemy && Enemy->Coiling()?(Mode->Trial()?TEXT("震击    闪出红圈"):TEXT("蛇袭    闪出红圈")):TEXT("来袭"),W*.5f,H-89*S,1.1f,Parchment,.5f);
         Bar(W*.5f-92*S,H-73*S,184*S,6*S,Warning,Warning>.79f ? Gilt : Vermilion);
     }
     else if (Stats->ResponseAge()<.8f || Stats->Health()<=0 || Stats->IsGuarding())
@@ -267,11 +290,12 @@ void ALQTrainingHUD::DrawHUD()
         FString Task=Stage==0?TEXT("穿过幽灯门"):Stage==1?TEXT("沿地裂深入长街"):
             Stage==2?TEXT("登上石阶，前往封槐台"):TEXT("进入古槐下的金色阵纹");
         if (Enemy) { Task=Stage==0?TEXT("击败执刃亡灵"):Stage==1?TEXT("躲开飞弹，近身击败术士"):TEXT("重击破甲，击败缚虺将军"); }
+        if (Mode->Trial()) { Task=Enemy && Enemy->Reinforced()?TEXT("避开震击，击败阎烈"):TEXT("打断阎烈的连击"); }
         else if (bNear) { Task=TEXT("F    封印古槐"); }
-        else { Task+=FString::Printf(TEXT("    %.0f 米"),Dist); }
+        else if (!Enemy) { Task+=FString::Printf(TEXT("    %.0f 米"),Dist); }
         DrawRect(Ink,W-310*S,H-82*S,280*S,51*S);
         DrawRect(Gilt,W-33*S,H-82*S,3*S,51*S);
-        Label(FString::Printf(TEXT("第一关    破除封锁    %d / 3"),Stage),W-49*S,H-68*S,.85f,Gilt,1);
+        Label(Mode->Trial()?FString(TEXT("镇岳试炼    封槐台")):FString::Printf(TEXT("第一关    破除封锁    %d / 3"),Stage),W-49*S,H-68*S,.85f,Gilt,1);
         Label(Task,W-49*S,H-45*S,1.04f,bNear?Gilt:Parchment,1);
     }
     else if (!Enemy)

@@ -20,6 +20,8 @@ public:
     ALQRevenant();
     virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+    bool Reinforced() const { return Echo!=nullptr; }
     void Hunt(ALQHero* Player, ELQEnemyStyle Type);
     ELQEnemyStyle Style() const { return Kind; }
     const TCHAR* Title() const;
@@ -31,6 +33,16 @@ public:
 private:
     void Think(float DeltaSeconds);
     void MakeSerpent();
+    void MakeWarning();
+    void TickWarlord(float Delta);
+    UPROPERTY(Config) float TrialHP=475;
+    UPROPERTY(Config) float TrialThreshold=.58f;
+    UPROPERTY(Config) float ShockPower=32;
+    UPROPERTY(Config) float ShockDelay=1.25f;
+    UPROPERTY(Config) float ShockInterval=3.8f;
+    UPROPERTY(Transient) TObjectPtr<class ALQGuardian> Echo;
+    int Step=0;
+    void ApplyStance();
     void TickSerpent(float Delta);
     UPROPERTY() TObjectPtr<UMaterialInterface> WardenSurface;
     UPROPERTY() TObjectPtr<UMaterialInterface> WarningSurface;

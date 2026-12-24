@@ -8,6 +8,7 @@
 #include "Tests/LevelSmoke.h"
 #include "Tests/GuardianSmoke.h"
 #include "Tests/BondSmoke.h"
+#include "Tests/TrialSmoke.h"
 #include "LQPlayerController.generated.h"
 
 class UInputMappingContext;
@@ -77,6 +78,7 @@ private:
     FLQLevelSmoke LevelSmoke;
     FLQGuardianSmoke GuardianSmoke;
     FLQBondSmoke BondSmoke;
+    FLQTrialSmoke TrialSmoke;
     FVector2D Axes = FVector2D::ZeroVector;
     bool bRunHeld = false;
     bool bJumpEdge = false;

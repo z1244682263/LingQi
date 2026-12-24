@@ -25,10 +25,7 @@ void ALQRevenant::MakeSerpent()
         return Part;
     };
     Spirit=NewPart();
-    CircleMark=NewPart();
-    CircleMark->SetAbsolute(true,true,true);
-    CircleMark->SetCastShadow(false);
-    CircleMark->SetVisibility(false);
+    MakeWarning();
     FMesh M;
     const FFinish Scute(0x215553,.68,.25),GiltScale(0xba8e5d,.58,.63),Jaw(0x571621,.71),
         Tooth(0xffefbe,.43),Eye(0xff4308,.19),Pupil(0x160f12,.47);
@@ -103,6 +100,20 @@ void ALQRevenant::MakeSerpent()
     }
     M.Flush(Spirit,WardenSurface);
 
+}
+void ALQRevenant::MakeWarning()
+{
+    using namespace LQCostume;
+    CircleMark=NewObject<UProceduralMeshComponent>(this);
+    CircleMark->SetupAttachment(GetRootComponent());
+    CircleMark->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    CircleMark->SetCanEverAffectNavigation(false);
+    AddInstanceComponent(CircleMark);
+    CircleMark->RegisterComponent();
+    CircleMark->SetAbsolute(true,true,true);
+    CircleMark->SetCastShadow(false);
+    CircleMark->SetVisibility(false);
+    const FFinish Eye(0xff4308,.19);
     FMesh MarkMesh;
     for(double Radius:{VenomRadius,VenomRadius-11,47.})
     {

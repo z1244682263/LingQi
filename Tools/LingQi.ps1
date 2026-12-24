@@ -48,7 +48,7 @@ function Test-LingQiScenario([string]$Exe, [string]$ProjectArgument, [string]$Sc
     }
     if ($Process.ExitCode -ne 0 -or !(Test-Path -LiteralPath $Log) -or
         !(Select-String -LiteralPath $Log -SimpleMatch "$Marker PASS" -Quiet) -or
-        (Select-String -LiteralPath $Log -Pattern 'LQ_(SMOKE|COMBAT|DUEL|LEVEL|GUARDIAN|BOND) FAIL|Fatal error:|Assertion failed:|Ensure condition failed:' -Quiet)) {
+        (Select-String -LiteralPath $Log -Pattern 'LQ_(SMOKE|COMBAT|DUEL|LEVEL|GUARDIAN|BOND|TRIAL) FAIL|Fatal error:|Assertion failed:|Ensure condition failed:' -Quiet)) {
         throw "$Scenario not verified. Exit $($Process.ExitCode). Inspect $Log"
     }
     Write-Host "Verified $Marker PASS in $Log"
@@ -61,6 +61,7 @@ function Test-LingQiGame([string]$Exe, [string]$ProjectArgument) {
     Test-LingQiScenario $Exe $ProjectArgument 'Level' 'LQ_LEVEL'
     Test-LingQiScenario $Exe $ProjectArgument 'Guardian' 'LQ_GUARDIAN'
     Test-LingQiScenario $Exe $ProjectArgument 'Bond' 'LQ_BOND'
+    Test-LingQiScenario $Exe $ProjectArgument 'Trial' 'LQ_TRIAL'
 }
 
 try {

@@ -52,7 +52,8 @@ public:
     int PilotHits() const { return ManualHits; }
     int PairedHits() const { return Paired; }
     int SyncHits() const { return FollowHits; }
-    int Bond() const { return HeavySpirit()?MountainBond:BladeBond; }
+    int Bond() const;
+    void ShowEcho(FVector Location,FRotator Rotation,float Delta,float Remaining,float Duration);
     float Outgoing() const { return Fusion>0?(HeavySpirit()?1.4f:1.85f):1.f; }
     int PassiveHits() const { return Automatic; }
     int FullHits() const { return Ordered; }
