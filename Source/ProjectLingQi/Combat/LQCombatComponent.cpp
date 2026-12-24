@@ -1,4 +1,5 @@
 #include "Combat/LQCombatComponent.h"
+#include "Audio/LQSoundBank.h"
 
 #include "CollisionQueryParams.h"
 #include "Engine/World.h"
@@ -114,6 +115,7 @@ bool ULQCombatComponent::Receive(AActor* Source, float RawDamage,bool bBreaker)
         Charge = FMath::Min(MaxCharge,Charge+EvadeCharge);
         return false;
     }
+    ULQSoundBank::Emit(GetOwner(),ELQCue::Impact,bBreaker?.7f:1.03f);
     const FVector Toward = (Source->GetActorLocation()-GetOwner()->GetActorLocation()).GetSafeNormal2D();
     LastResponse = ELQResponse::Hit;
     if (bGuarding && FVector::DotProduct(Toward,GetOwner()->GetActorForwardVector()) >=
@@ -170,6 +172,7 @@ bool ULQCombatComponent::Start(FName Move, int32 Depth)
     Age = 0;
     ChainDepth = Depth;
     ++SwingCount;
+    ULQSoundBank::Emit(GetOwner(),ELQCue::Swing,Item.Power>=BreakPower?.69f:1.05f);
     Queued = ELQAttack::None;
     Touched.Reset();
     return true;

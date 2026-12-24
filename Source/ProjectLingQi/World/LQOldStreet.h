@@ -38,6 +38,7 @@ private:
     UPROPERTY(Transient) TArray<TObjectPtr<UInstancedStaticMeshComponent>> Batches;
     UPROPERTY(Transient) TArray<TObjectPtr<UInstancedStaticMeshComponent>> Wards;
     UPROPERTY(Transient) TObjectPtr<UInstancedStaticMeshComponent> Rear;
+    UPROPERTY(Transient) TObjectPtr<UInstancedStaticMeshComponent> SealTrace;
     FRandomStream Dice{1776};
     FBatch* Batch(uint32 Hex,float Light=0,bool bSolid=false,int Shape=0,bool bRoad=false);
     void Box(FBatch* Group,FVector Center,FVector Size,FRotator Rot=FRotator::ZeroRotator);

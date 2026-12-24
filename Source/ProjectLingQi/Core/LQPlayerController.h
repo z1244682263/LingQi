@@ -6,6 +6,7 @@
 #include "Tests/CombatSmoke.h"
 #include "Tests/DuelSmoke.h"
 #include "Tests/LevelSmoke.h"
+#include "Tests/GuardianSmoke.h"
 #include "LQPlayerController.generated.h"
 
 class UInputMappingContext;
@@ -51,6 +52,8 @@ private:
     UPROPERTY(Config) FName LockKey = TEXT("MiddleMouseButton");
     UPROPERTY(Config) FName NextKey = TEXT("MouseScrollDown");
     UPROPERTY(Config) FName PreviousKey = TEXT("MouseScrollUp");
+    UPROPERTY(Config) FName SummonKey = TEXT("Q");
+    UPROPERTY(Config) FName OrderKey = TEXT("E");
     UPROPERTY(Config) FName InteractKey = TEXT("F");
     UPROPERTY(Config) FName DuelKey = TEXT("T");
     UPROPERTY(Config) FName RangedKey = TEXT("Y");
@@ -63,12 +66,14 @@ private:
     FLQCombatSmoke CombatSmoke;
     FLQDuelSmoke DuelSmoke;
     FLQLevelSmoke LevelSmoke;
+    FLQGuardianSmoke GuardianSmoke;
     FVector2D Axes = FVector2D::ZeroVector;
     bool bRunHeld = false;
     bool bJumpEdge = false;
     bool bDodgeEdge = false;
     bool bLightEdge = false, bHeavyEdge = false;
     bool bGuardHeld = false, bToggle = false, bInteract = false;
+    bool bSummon = false, bOrder = false;
     bool bDuel = false, bRanged = false, bArmored = false;
     int32 Cycle = 0;
     void UpdateAim(class ALQHero& Hero, float Delta);
@@ -85,6 +90,8 @@ private:
     void OnNext() { Cycle = 1; }
     void OnPrevious() { Cycle = -1; }
     void OnInteract() { bInteract = true; }
+    void OnSummon() { bSummon=true; }
+    void OnOrder() { bOrder=true; }
     void OnDuel() { bDuel = true; }
     void OnRanged() { bRanged = true; }
     void OnArmored() { bArmored = true; }

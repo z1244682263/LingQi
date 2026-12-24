@@ -1,4 +1,5 @@
 #include "AI/LQRevenant.h"
+#include "Audio/LQSoundBank.h"
 #include "Characters/CostumeMesh.h"
 #include "Characters/LQHero.h"
 #include "Combat/LQCombatComponent.h"
@@ -138,6 +139,7 @@ void ALQRevenant::TickSerpent(float Delta)
         CircleMark->SetWorldLocation(Mark);
         CircleMark->SetVisibility(true);
         CastDuration=CastLeft=bFrenzy?.83f:1.14f;
+        ULQSoundBank::Emit(this,ELQCue::Serpent,bFrenzy?1.23f:1.f);
     }
     if (CastLeft>0)
     {
@@ -146,6 +148,7 @@ void ALQRevenant::TickSerpent(float Delta)
         if (CastLeft<=0)
         {
             ++Strikes;
+            ULQSoundBank::Emit(this,ELQCue::BreakGround);
             RiseLeft=.63f;
             StrikeWait=bFrenzy?1.95f:3.35f;
             CircleMark->SetVisibility(false);

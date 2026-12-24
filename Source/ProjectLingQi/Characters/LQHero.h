@@ -5,6 +5,7 @@
 #include "Characters/TraversalModel.h"
 #include "LQHero.generated.h"
 
+class ALQGuardian;
 class UCameraComponent;
 class USpringArmComponent;
 class ULQTrainingAvatar;
@@ -25,6 +26,8 @@ public:
     void EnterCourt(const FVector& Location);
     void SetTarget(AActor* Target) { Locked = Target; }
     AActor* FocusTarget() const { return Locked.Get(); }
+    ALQGuardian* Ally() const { return Companion; }
+    void ResetGuardian();
     ULQCombatComponent* Stats() const { return Combat; }
 
     UFUNCTION(BlueprintPure, Category="Traversal")
@@ -32,6 +35,7 @@ public:
 
 protected:
     virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Camera")
     TObjectPtr<USpringArmComponent> Boom;
@@ -65,6 +69,8 @@ protected:
 
 private:
     TWeakObjectPtr<AActor> Locked;
+    UPROPERTY(Transient) TObjectPtr<ALQGuardian> Companion;
+    float AllyBlend = 0;
     float LockBlend = 0.f;
     LingQi::FTraversal Traversal;
     bool bRunning = false;

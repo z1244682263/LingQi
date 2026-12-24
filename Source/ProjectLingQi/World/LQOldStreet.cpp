@@ -136,6 +136,9 @@ bool ALQOldStreet::Build()
         }
     }
     Rear=Batch(0x397888,.91,true);
+    Rear->SetVisibility(false);
+    Rear->SetCollisionResponseToChannel(ECC_Camera,ECR_Ignore);
+    SealTrace=Batch(0x53cdda,2.3);
     SetProgress(0);
     UE_LOG(LogTemp,Display,TEXT("LQ_STREET built, %d steps, 3 seals"),Steps);
     return true;
@@ -148,13 +151,21 @@ void ALQOldStreet::SetProgress(int Cleared)
         Wards[I]->SetCollisionEnabled(I>=Cleared?ECollisionEnabled::QueryAndPhysics:ECollisionEnabled::NoCollision);
     }
     Rear->ClearInstances();
+    SealTrace->ClearInstances();
 }
 void ALQOldStreet::ShutBehind(int Zone)
 {
     Rear->ClearInstances();
+    SealTrace->ClearInstances();
     const double Z=Zone==2?Top:0;
     const double X=Trigger[Zone]-270.;
-    for(int I=0;I<5;++I) { Box(Rear,{X,0,Z+36+I*77},{5,Zone==2?4120.:1980.,9}); }
+    const double Span=Zone==2?4120:1980;
+    Box(Rear,{X,0,Z+182},{6,Span,392});
+    for(double D:{-1.,1.}) { Box(SealTrace,{X+8*D,0,Z+3},{3,Span,4}); }
+    for(int I=-16;I<=16;++I)
+    {
+        Box(SealTrace,{X,Span/34*I,Z+22},{4,4,48});
+    }
 }
 
 void ALQOldStreet::Road()

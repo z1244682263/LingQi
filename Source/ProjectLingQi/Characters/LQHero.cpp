@@ -3,6 +3,7 @@
 #include "Characters/LQTrainingAvatar.h"
 #include "Combat/LQCombatComponent.h"
 #include "Core/LQGameMode.h"
+#include "Guardian/LQGuardian.h"
 #include "GameFramework/Controller.h"
 #include "World/CourtyardLayout.h"
 #include "Camera/CameraComponent.h"
@@ -52,6 +53,21 @@ void ALQHero::BeginPlay()
     Movement->GravityScale = GravityFactor;
     ViewCamera->SetFieldOfView(WalkingFov);
     if (bUseTrainingAvatar) { Avatar->Assemble(Combat->Pose().Length); }
+    FActorSpawnParameters Spawn;
+    Spawn.Owner=this;
+    Companion=GetWorld()->SpawnActor<ALQGuardian>(ALQGuardian::StaticClass(),GetActorLocation(),FRotator::ZeroRotator,Spawn);
+    if (Companion) { Companion->Bind(this); }
+}
+
+void ALQHero::EndPlay(const EEndPlayReason::Type Reason)
+{
+    if (IsValid(Companion)) { Companion->Destroy(); }
+    Super::EndPlay(Reason);
+}
+
+void ALQHero::ResetGuardian()
+{
+    if (Companion) { Companion->Dismiss(true); }
 }
 
 bool ALQHero::IsDodging() const
@@ -62,6 +78,7 @@ bool ALQHero::IsDodging() const
 void ALQHero::EnterCourt(const FVector& Location)
 {
     Locked.Reset();
+    ResetGuardian();
     Traversal = {};
     bRunning=false;
     StopJumping();
@@ -151,7 +168,10 @@ void ALQHero::Tick(float DeltaSeconds)
     LockBlend=FMath::FInterpConstantTo(LockBlend,Locked.IsValid()?1.f:0.f,DeltaSeconds,4.f);
     const ALQGameMode* Mode=GetWorld()->GetAuthGameMode<ALQGameMode>();
     const bool bSummit=Mode && Mode->InStreet() && Mode->Stage()==2;
-    Boom->TargetArmLength = 365.f + (bSummit?195.f:75.f)*LockBlend;
+    AllyBlend=FMath::FInterpTo(AllyBlend,Companion?Companion->CameraMix():0.f,DeltaSeconds,4.8f);
+    Boom->TargetArmLength = FMath::Lerp(365.f+(bSummit?195.f:75.f)*LockBlend,970.f,AllyBlend);
+    Boom->TargetOffset.Z=58.f+AllyBlend*149;
+    Boom->SocketOffset.Y=46.f-AllyBlend*79;
     // 锁定时斜看交战轴，主角和对手分居两侧。攻击方向仍由控制器指向目标。
     Boom->bUsePawnControlRotation = LockBlend<=0.f;
     if (LockBlend>0.f)
@@ -160,7 +180,7 @@ void ALQHero::Tick(float DeltaSeconds)
     }
     const float Speed = GetVelocity().Size2D();
     const bool bFast = bRunning && Speed > WalkSpeed && !IsDodging();
-    const float Target = bFast ? RunningFov : WalkingFov;
+    const float Target=FMath::Lerp(bFast?RunningFov:WalkingFov,92.f,AllyBlend);
     ViewCamera->SetFieldOfView(FMath::FInterpTo(ViewCamera->FieldOfView, Target, DeltaSeconds, 6.f));
     if (bUseTrainingAvatar)
     {

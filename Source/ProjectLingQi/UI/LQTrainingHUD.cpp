@@ -6,6 +6,7 @@
 #include "Combat/LQCombatComponent.h"
 #include "World/LQTrainingDummy.h"
 #include "World/LQOldStreet.h"
+#include "Guardian/LQGuardian.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "EngineUtils.h"
@@ -17,7 +18,7 @@ const FLinearColor Ink(.008f,.011f,.02f,.87f);
 const FLinearColor Gilt(1,.63f,.21f);
 const FLinearColor Parchment(1,.93f,.75f);
 const FLinearColor Vermilion(.94f,.064f,.034f);
-const FLinearColor Jade(.16f,.84f,.47f);
+const FLinearColor StaminaColor(.16f,.84f,.47f);
 const FLinearColor SpiritBlue(.10f,.55f,1.f);
 }
 
@@ -73,7 +74,7 @@ void ALQTrainingHUD::DrawHUD()
         Label(FString::FromInt(FMath::CeilToInt(Value)),325*S,Y*S,1.f,Parchment,1);
     };
     Row(52,TEXT("生命"),Stats->Health(),Stats->MaxHealth(),Vermilion);
-    Row(77,TEXT("体力"),Stats->Energy(),Stats->MaxEnergy(),Jade);
+    Row(77,TEXT("体力"),Stats->Energy(),Stats->MaxEnergy(),StaminaColor);
     Row(102,TEXT("灵力"),Stats->Spirit(),Stats->SpiritLimit(),SpiritBlue);
 
     DrawRect(Ink,W-195*S,30*S,165*S,42*S);
@@ -95,6 +96,17 @@ void ALQTrainingHUD::DrawHUD()
     const auto State=Mode ? Mode->State() : ELQDuel::Training;
     auto* Enemy=Mode ? Mode->Opponent() : nullptr;
     Label(bStory ? TEXT("壹") : Enemy ? TEXT("对决") : TEXT("演武"),W-49*S,51*S,.92f,Gilt,1);
+    if (const auto* Ally=Hero->Ally())
+    {
+        DrawRect(Ink,30*S,130*S,310*S,49*S);
+        DrawRect(Ally->Summoned()?Vermilion:Gilt,30*S,130*S,3*S,49*S);
+        Label(Ally->Prompt(),44*S,144*S,.97f,Gilt);
+        Label(Ally->Summoned()?TEXT("Q  收回"):TEXT("Q  召唤  18"),44*S,165*S,.9f,Parchment);
+        const float Wait=Ally->CommandDelay();
+        FString Command=Wait>0 ? FString::Printf(TEXT("E  冷却 %.1f 秒"),Wait) :
+            Ally->Summoned()?TEXT("E  裂魂斩  16"):TEXT("E  灵戟破甲  22");
+        Label(Command,325*S,165*S,.9f,Wait>0?SpiritBlue:Parchment,1);
+    }
     bool bCanDrill = false;
     float Warning = -1;
     auto Impact = [&](ULQCombatComponent* Victim, float X, float Y)

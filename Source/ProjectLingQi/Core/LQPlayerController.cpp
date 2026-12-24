@@ -2,6 +2,7 @@
 
 #include "Characters/LQHero.h"
 #include "Core/LQGameMode.h"
+#include "Guardian/LQGuardian.h"
 #include "AI/LQRevenant.h"
 #include "Combat/LQCombatComponent.h"
 #include "World/LQTrainingDummy.h"
@@ -69,6 +70,8 @@ void ALQPlayerController::SetupInputComponent()
     Button(NextKey,&ThisClass::OnNext);
     Button(PreviousKey,&ThisClass::OnPrevious);
     Button(InteractKey,&ThisClass::OnInteract);
+    Button(SummonKey,&ThisClass::OnSummon);
+    Button(OrderKey,&ThisClass::OnOrder);
     Button(DuelKey,&ThisClass::OnDuel);
     Button(RangedKey,&ThisClass::OnRanged);
     Button(ArmoredKey,&ThisClass::OnArmored);
@@ -191,6 +194,11 @@ void ALQPlayerController::ProcessPlayerInput(const float DeltaTime, const bool b
     static const bool bCombatSmoke = FParse::Param(FCommandLine::Get(),TEXT("LingQiCombat"));
     static const bool bDuelSmoke = FParse::Param(FCommandLine::Get(),TEXT("LingQiDuel"));
     static const bool bLevelSmoke=FParse::Param(FCommandLine::Get(),TEXT("LingQiLevel"));
+    static const bool bGuardianSmoke=FParse::Param(FCommandLine::Get(),TEXT("LingQiGuardian"));
+    if (bGuardianSmoke && IsLocalController())
+    {
+        GuardianSmoke.Step(*this,{ForwardKey,RunKey,LightKey,HeavyKey,InteractKey,GuardKey,SummonKey,OrderKey});
+    }
     if (bLevelSmoke && IsLocalController())
     {
         LevelSmoke.Step(*this,{ForwardKey,RunKey,LightKey,HeavyKey,InteractKey,BackKey,DodgeKey});
@@ -237,6 +245,11 @@ void ALQPlayerController::PostProcessInput(const float DeltaTime, const bool bGa
             if (!Mode || (!Mode->Finished() && (Mode->State()==ELQDuel::Training || Mode->State()==ELQDuel::Active)))
             {
                 UpdateAim(*Hero,DeltaTime);
+                if (Hero->Ally() && Hero->Stats()->Health()>0)
+                {
+                    if (bSummon) { Hero->Ally()->Toggle(); }
+                    else if (bOrder) { Hero->Ally()->Command(); }
+                }
                 Hero->Stats()->Guard(bGuardHeld && !Hero->IsDodging() && Hero->GetCharacterMovement()->IsMovingOnGround());
                 if ((bLightEdge || bHeavyEdge) && !bDodgeEdge && !bGuardHeld) { Hero->Attack(bHeavyEdge); }
                 Hero->Drive(Axes, bRunHeld, bJumpEdge, bDodgeEdge);
@@ -247,6 +260,7 @@ void ALQPlayerController::PostProcessInput(const float DeltaTime, const bool bGa
     bRunHeld = bJumpEdge = bDodgeEdge = false;
     bLightEdge = bHeavyEdge = false;
     bGuardHeld = bToggle = bInteract = false;
+    bSummon = bOrder = false;
     bDuel = bRanged = bArmored = false;
     Cycle = 0;
 }

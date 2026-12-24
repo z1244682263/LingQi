@@ -1,4 +1,5 @@
 #include "Core/LQGameMode.h"
+#include "Audio/LQSoundBank.h"
 
 #include "Characters/LQHero.h"
 #include "AI/LQRevenant.h"
@@ -17,6 +18,7 @@
 
 ALQGameMode::ALQGameMode()
 {
+    CreateDefaultSubobject<ULQSoundBank>(TEXT("Effects"));
     PrimaryActorTick.bCanEverTick=true;
     PrimaryActorTick.bStartWithTickEnabled=false;
     DefaultPawnClass = ALQHero::StaticClass();
@@ -57,6 +59,7 @@ void ALQGameMode::Tick(float DeltaSeconds)
         if (Participant->Stats()->Health()<=0) { Duel=ELQDuel::Defeat; }
         else if (Enemy->Stats()->Health()<=0) { Duel=ELQDuel::Victory; }
         else { return; }
+        Participant->ResetGuardian();
         ResetIn=3.f;
         UE_LOG(LogTemp,Display,TEXT("LQ_DUEL result=%s player=%.1f enemy=%.1f"),
             Duel==ELQDuel::Victory ? TEXT("Victory") : TEXT("Defeat"),
@@ -147,6 +150,7 @@ void ALQGameMode::Seal(ALQHero* Hero)
     }
     if (CanSeal(Hero) && !Hero->IsDodging())
     {
+        Hero->ResetGuardian();
         bComplete=true;
         Hero->Stats()->Guard(false);
         UE_LOG(LogTemp,Display,TEXT("LQ_STREET sealed at %.0f"),Hero->GetActorLocation().X);
@@ -182,6 +186,7 @@ void ALQGameMode::TickStreet(float Delta)
         else { return; }
         ResetIn=Duel==ELQDuel::Victory?1.3f:2.3f;
         Hero->SetTarget(nullptr);
+        Hero->ResetGuardian();
         UE_LOG(LogTemp,Display,TEXT("LQ_STREET battle %d result=%s"),Zone+1,
             Duel==ELQDuel::Victory?TEXT("won"):TEXT("lost"));
     }

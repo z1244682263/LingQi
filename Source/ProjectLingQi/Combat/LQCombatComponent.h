@@ -63,6 +63,13 @@ public:
     float ResponseAge() const;
     float Resonance() const { return Charge; }
     float ResonanceLimit() const { return MaxCharge; }
+    bool UseSpirit(float Amount)
+    {
+        if (Amount<0 || Amount>SpiritValue || HP<=0) { return false; }
+        SpiritValue-=Amount;
+        return true;
+    }
+    void RestoreSpirit(float Amount) { SpiritValue=FMath::Clamp(SpiritValue+Amount,0.f,MaxSpirit); }
     float Spirit() const { return SpiritValue; }
     float SpiritLimit() const { return MaxSpirit; }
     float Health() const { return HP; }
