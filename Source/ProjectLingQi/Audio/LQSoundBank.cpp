@@ -11,8 +11,9 @@
 
 namespace LQFirstLevel
 {
-constexpr const TCHAR* Clips[]={TEXT("Conjure"),TEXT("Slash"),TEXT("Cleave"),TEXT("Rupture"),TEXT("Clash"),TEXT("Hiss")};
-constexpr float Volumes[]={.81f,.32f,.68f,.72f,.46f,.56f};
+constexpr const TCHAR* Clips[]={TEXT("Conjure"),TEXT("Slash"),TEXT("Cleave"),TEXT("Rupture"),TEXT("Clash"),TEXT("Hiss"),
+    TEXT("Boot"),TEXT("Wind"),TEXT("Seal")};
+constexpr float Volumes[]={.81f,.32f,.68f,.72f,.46f,.56f,.53f,.083f,.71f};
 static_assert(UE_ARRAY_COUNT(Clips)==uint8(ELQCue::Count));
 static_assert(UE_ARRAY_COUNT(Volumes)==UE_ARRAY_COUNT(Clips));
 }
@@ -29,6 +30,7 @@ void ULQSoundBank::BeginPlay()
         { UE_LOG(LogTemp,Error,TEXT("LQ_AUDIO invalid %s"),Name); }
         Effects.Add(Clip);
     }
+    Emit(GetOwner(),ELQCue::Air);
 }
 
 void ULQSoundBank::Emit(const AActor* Source,ELQCue Cue,float Pitch)
@@ -41,7 +43,7 @@ void ULQSoundBank::Emit(const AActor* Source,ELQCue Cue,float Pitch)
     const float Volume=Bank->EffectsVolume*LQFirstLevel::Volumes[I];
     auto* Playing=UGameplayStatics::SpawnSound2D(Source,Bank->Effects[I],Volume,Pitch);
 #if !UE_BUILD_SHIPPING
-    if (FParse::Param(FCommandLine::Get(),TEXT("LingQiHighlights")))
+    if (FParse::Param(FCommandLine::Get(),TEXT("LingQiHighlights")) || FParse::Param(FCommandLine::Get(),TEXT("LingQiVerifyAudio")))
     {
         UE_LOG(LogTemp,Display,TEXT("LQ_REEL cue=%s frame=%llu volume=%.4f pitch=%.3f"),
             LQFirstLevel::Clips[I],GFrameCounter,Volume,Pitch);

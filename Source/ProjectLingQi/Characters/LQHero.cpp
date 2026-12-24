@@ -4,6 +4,7 @@
 #include "Combat/LQCombatComponent.h"
 #include "Core/LQGameMode.h"
 #include "Guardian/LQGuardian.h"
+#include "Audio/LQSoundBank.h"
 #include "GameFramework/Controller.h"
 #include "World/CourtyardLayout.h"
 #include "Camera/CameraComponent.h"
@@ -179,6 +180,17 @@ void ALQHero::Tick(float DeltaSeconds)
         Boom->SetWorldRotation(GetControlRotation()+FRotator(-5.f,-32.f,0)*LockBlend);
     }
     const float Speed = GetVelocity().Size2D();
+    if (Speed>55 && !IsDodging() && Combat->Health()>0 && GetCharacterMovement()->IsMovingOnGround())
+    {
+        FootPhase+=DeltaSeconds*(4.f+10.f*FMath::Clamp(Speed/570.f,0.f,1.f));
+        if (FootPhase>=UE_PI)
+        {
+            FootPhase=FMath::Fmod(FootPhase,UE_PI);
+            bRightFoot=!bRightFoot;
+            ULQSoundBank::Emit(this,ELQCue::Foot,bRightFoot?1.04f:.95f);
+        }
+    }
+    else { FootPhase=1.4f; }
     const bool bFast = bRunning && Speed > WalkSpeed && !IsDodging();
     const float Target=FMath::Lerp(bFast?RunningFov:WalkingFov,92.f,AllyBlend);
     ViewCamera->SetFieldOfView(FMath::FInterpTo(ViewCamera->FieldOfView, Target, DeltaSeconds, 6.f));

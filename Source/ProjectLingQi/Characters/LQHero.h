@@ -73,6 +73,8 @@ private:
     float AllyBlend = 0;
     float LockBlend = 0.f;
     LingQi::FTraversal Traversal;
+    float FootPhase=0;
+    bool bRightFoot=false;
     bool bRunning = false;
     void StartRoll(const FVector& Direction);
 };

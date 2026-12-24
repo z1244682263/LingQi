@@ -152,6 +152,7 @@ void ALQGameMode::Seal(ALQHero* Hero)
     {
         Hero->ResetGuardian();
         bComplete=true;
+        ULQSoundBank::Emit(Hero,ELQCue::Seal,.76f);
         Hero->Stats()->Guard(false);
         UE_LOG(LogTemp,Display,TEXT("LQ_STREET sealed at %.0f"),Hero->GetActorLocation().X);
     }

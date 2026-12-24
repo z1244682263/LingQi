@@ -32,7 +32,7 @@ count=0
 for start,stop in cuts:
     samples=np.zeros(((stop-start)*rate//60,2),dtype=float)
     for cue,frame,volume,pitch in events:
-        if not start<=int(frame)-offset<stop:
+        if cue=="Wind" or not start<=int(frame)-offset<stop:
             continue
         with wave.open(str(wavdir/(cue+".wav")),"rb") as src:
             assert src.getframerate()==rate and src.getnchannels()==2 and src.getsampwidth()==2
@@ -48,6 +48,14 @@ for start,stop in cuts:
     samples[-1920:]*=np.linspace(1,0,1920)[:,None]
     tracks.append(samples)
 mix=np.concatenate(tracks)
+# Wind is a continuously looping game effect. Keep its phase across the cuts.
+bed=next((float(volume) for name,_,volume,_ in events if name=="Wind"),0.)
+if bed:
+    with wave.open(str(wavdir/"Wind.wav"),"rb") as src:
+        raw=np.frombuffer(src.readframes(src.getnframes()),"<i2").reshape(-1,2)
+    mix+=np.tile(raw,(1+len(mix)//len(raw),1))[:len(mix)]*bed
+mix[:960]*=np.linspace(0,1,960)[:,None]
+mix[-9600:]*=np.linspace(1,0,9600)[:,None]
 mix*=min(1.8,30000/np.abs(mix).max())
 wav=args.frames/"ReelMix.wav"
 with wave.open(str(wav),"wb") as out:

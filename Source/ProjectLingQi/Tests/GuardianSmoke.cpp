@@ -46,12 +46,13 @@ void FLQGuardianSmoke::Step(APlayerController& Controller,const FKeys& Keys)
         if (bDown) { Held.Add(Name); } else { Held.Remove(Name); }
     };
     static const bool bReel=FParse::Param(FCommandLine::Get(),TEXT("LingQiHighlights"));
+    if (Frame==36 && (bReel || FParse::Param(FCommandLine::Get(),TEXT("LingQiVerifyAudio"))))
+    { UE_LOG(LogTemp,Display,TEXT("LQ_REEL start=%llu"),GFrameCounter); }
     if (bReel && Frame%2==0 &&
         (Frame<=188 || (Frame>=2190 && Frame<2390) || (Frame>=2670 && Frame<=3080) ||
          (Frame>=3460 && Frame<=3800) || (Frame>=3860 && Frame<=4300) || Frame>=4390))
     {
         FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("Reel-%05d.png"),Frame),false,false);
-        if (Frame==36) { UE_LOG(LogTemp,Display,TEXT("LQ_REEL start=%llu"),GFrameCounter); }
     }
     auto Shot=[&](int Index)
     {

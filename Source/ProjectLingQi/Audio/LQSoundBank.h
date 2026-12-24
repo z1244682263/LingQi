@@ -6,7 +6,7 @@
 
 class USoundWave;
 
-enum class ELQCue : uint8 { Summon, Swing, Polearm, BreakGround, Impact, Serpent, Count };
+enum class ELQCue : uint8 { Summon, Swing, Polearm, BreakGround, Impact, Serpent, Foot, Air, Seal, Count };
 
 // Keep playback optional so simulations and dedicated -NoSound checks share gameplay logic.
 UCLASS(Config=Game)
