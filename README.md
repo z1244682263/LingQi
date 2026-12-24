@@ -1,12 +1,12 @@
 # 灵契 · ProjectLingQi
 
-原创 Windows 单机第三人称动作 RPG。玩家先独自作战，再召唤巨型守护灵、换控、合击与融合。当前为**试剑庭战斗原型**。完整需求见 [项目原文](PROJECT_BRIEF.md)，本轮结果见 [进度](PROGRESS.md) 和 [测试报告](TEST_REPORT.md)。
+原创 Windows 单机第三人称动作 RPG。当前版本以第一关「幽灯旧巷」开场。完整需求见 [项目原文](PROJECT_BRIEF.md)，本轮结果见 [进度](PROGRESS.md) 和 [测试报告](TEST_REPORT.md)。
 
-## 直接试玩 0.3.0
+## 直接试玩 0.3.1
 
-在当前电脑双击 [PlayLingQi.cmd](PlayLingQi.cmd)，直接运行已验证的 Win64 开发包，无需再编译或打开编辑器。也可直接打开 [ProjectLingQi.exe](Packaging/20261223-220736-431/Windows/ProjectLingQi.exe)。如用压缩包，请将 LingQi-0.3.0-Win64.zip 完整解压后运行。不要单独复制 exe。
+在当前电脑双击 [PlayLingQi.cmd](PlayLingQi.cmd) 以 1280 × 720 启动。也可直接打开 [ProjectLingQi.exe](Packaging/20261224-001235-208/Windows/ProjectLingQi.exe)。如用压缩包，请将 LingQi-0.3.1-Win64.zip 完整解压后双击 PlayWindowed.cmd，保留同目录下的 Engine 和 ProjectLingQi 文件夹。
 
-按 T 挑战执刃亡灵，Y 挑战引魂术士，U 挑战铁甲卫。胜负结算后 3 秒回到训练场。第一次尝试推荐先用假人熟悉挥刀节奏，见 [试玩说明](Docs/PlayGuide.md)。
+穿过幽灯门，击败两名亡灵，登上石阶迎战缚虺将军，进入古槐下的金色阵纹按 F。详见 [试玩说明](Docs/PlayGuide.md)。带参数 `-LingQiTraining` 启动可回到旧试剑庭。原 0.3.0 打包目录及压缩包保留。
 
 ## 从源码启动
 
@@ -14,9 +14,9 @@
 
 1. 打开本工程所在文件夹，确认没有已运行的同一游戏实例。
 2. 在本目录双击 `StartLingQi.cmd`。它先调用项目构建脚本，构建通过后以 1280×720 窗口启动开发版。首次加载需等待着色器编译。关闭 UE 窗口后再重新构建。没有独立发行包时需要安装引擎。
-3. 若要查看源码和编辑场景，使用下方 `Editor` 命令。地图使用引擎自带 Entry 作为空底图，进入 Play 时才生成测试庭院。编辑器静止视图可能为空。不要直接修改引擎地图。
+3. 若要查看源码和编辑场景，使用下方 `Editor` 命令。地图使用引擎自带 Entry 作为空底图，进入 Play 时才生成幽灯旧巷或训练庭院。编辑器静止视图可能为空。不要直接修改引擎地图。
 
-## 试剑庭按键与路线
+## 键位与可选训练场
 
 | 输入 | 设计动作 |
 |---|---|
@@ -27,12 +27,12 @@
 | 空格 | 沿输入方向翻滚，无方向时向镜头后方撤步 |
 | 左键 / 右键 | 轻击 / 重击。连按四次左键，或左、左、右打出终结击 |
 | 中键 / 滚轮 | 锁定或解锁 / 切换训练目标 |
-| F | 距假人 3.2 米内引招一次。预警将满时按左 Ctrl 或空格 |
+| F | 树下封印、结算重开。训练场中距假人 3.2 米内引招一次。预警将满时按左 Ctrl 或空格 |
 | 左 Ctrl | 按住正面格挡，命中前 0.17 秒内起手可弹反 |
-| T / Y / U | 近战 / 远程 / 重甲单人挑战，开场自动锁定 |
+| T / Y / U | 仅训练场，近战 / 远程 / 重甲单人挑战，开场自动锁定 |
 | Alt + F4 | 关闭独立游戏窗口 |
 
-进入后按中键锁定右前方假人，按 W 走到约一臂距离后松开，轻击。连招按约 0.35 秒间隔输入下一次按键，长按不连发。假人被击倒 3 秒后复位。解锁后从中轴面朝门洞直行。左侧用助跑跳过矮栏，右侧步行登上五级台阶，沿中轴跑向远墙并向墙闪避。最后贴墙旋转视角，检查弹簧臂是否缩回。已通过引擎内模拟输入，实体键鼠手感待体验。训练刀与假人为程序生成的占位模型。按键名在 `Config/DefaultInput.ini`，速度和镜头参数在 `Config/DefaultGame.ini`。编辑配置后重启。
+在试剑庭按中键锁定右前方假人，按 W 走到约一臂距离后松开，轻击。连招按约 0.35 秒间隔输入下一次按键，长按不连发。假人被击倒 3 秒后复位。解锁后从中轴面朝门洞直行。左侧用助跑跳过矮栏，右侧步行登上五级台阶，沿中轴跑向远墙并向墙闪避。最后贴墙旋转视角，检查弹簧臂是否缩回。已通过引擎内模拟输入，实体键鼠手感待体验。训练刀与假人为程序生成的占位模型。按键名在 `Config/DefaultInput.ini`，速度和镜头参数在 `Config/DefaultGame.ini`。编辑配置后重启。
 
 ## 开发命令
 
@@ -53,7 +53,7 @@ python .\Tools\verify.py
 
 - `verify.py` 使用 Python 3.11 和 MSVC 或 GCC 验证配置、移动规则与关卡几何，不加载 UE。可用 `--compiler both` 进行双编译器回归。
 - `Check` 核对 VS、SDK、引擎文件与基础资源。`Generate` 生成可选 VS 工程文件。`Build` 编译 Win64 Development Editor，限制同时执行的编译动作数为 2。
-- `Smoke` 构建后以无渲染模式分别运行移动、战斗和对战测试。`Play` 和 `Editor` 先尝试构建再打开游戏或编辑器。日志见 `Saved/Logs`。
+- `Smoke` 构建后以无渲染模式分别运行移动、战斗、对战和第一关测试。`Play` 和 `Editor` 先尝试构建再打开游戏或编辑器。日志见 `Saved/Logs`。
 - `Package` 将先构建并验证引擎内测试，随后调用 [RunUAT BuildCookRun](https://dev.epicgames.com/documentation/en-us/unreal-engine/build-operations-cooking-packaging-deploying-and-running-projects-in-unreal-engine) 烹饪并归档 Win64 Development 版本到 `Packaging/<时间戳>`，复测内部游戏二进制。随后可单独运行归档入口检查图形回归。PlayLingQi.cmd 固定到本轮通过验证的版本，后续发布时更新路径。转移游戏时保留 Engine、ProjectLingQi 和入口文件。
 - Git 仅在本地管理。新增大型模型、资产或音频前确认 `git lfs status`。不要提交 Saved、编译产物和引擎缓存。
 

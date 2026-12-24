@@ -92,7 +92,8 @@ void ALQPlayerController::BeginPlay()
         PlayerCameraManager->ViewPitchMin = -65.f;
         PlayerCameraManager->ViewPitchMax = 48.f;
     }
-    SetControlRotation(FRotator(-12.f, GetControlRotation().Yaw, 0.f));
+    auto* Mode=GetWorld()->GetAuthGameMode<ALQGameMode>();
+    SetControlRotation(FRotator(Mode && Mode->InStreet()?8.f:-12.f,GetControlRotation().Yaw,0.f));
 }
 
 void ALQPlayerController::EndPlay(const EEndPlayReason::Type Reason)
@@ -129,7 +130,7 @@ void ALQPlayerController::UpdateAim(ALQHero& Hero, float Delta)
         if (Hero.FocusTarget() && Mode->State()==ELQDuel::Active)
         {
             const double Yaw=(Enemy->GetActorLocation()-Hero.GetActorLocation()).Rotation().Yaw;
-            SetControlRotation(FMath::RInterpTo(GetControlRotation(),FRotator(-18,Yaw,0),Delta,12.f));
+            SetControlRotation(FMath::RInterpTo(GetControlRotation(),FRotator(Mode->InStreet()?-9.f:-18.f,Yaw,0),Delta,12.f));
         }
         return;
     }
@@ -189,6 +190,11 @@ void ALQPlayerController::ProcessPlayerInput(const float DeltaTime, const bool b
 {
     static const bool bCombatSmoke = FParse::Param(FCommandLine::Get(),TEXT("LingQiCombat"));
     static const bool bDuelSmoke = FParse::Param(FCommandLine::Get(),TEXT("LingQiDuel"));
+    static const bool bLevelSmoke=FParse::Param(FCommandLine::Get(),TEXT("LingQiLevel"));
+    if (bLevelSmoke && IsLocalController())
+    {
+        LevelSmoke.Step(*this,{ForwardKey,RunKey,LightKey,HeavyKey,InteractKey,BackKey,DodgeKey});
+    }
     if (bDuelSmoke && IsLocalController())
     {
         DuelSmoke.Step(*this,{DuelKey,LightKey,HeavyKey,ArmoredKey,RangedKey,ForwardKey});
@@ -224,10 +230,11 @@ void ALQPlayerController::PostProcessInput(const float DeltaTime, const bool bGa
         if (auto* Hero = Cast<ALQHero>(GetPawn()))
         {
             auto* Mode=GetWorld()->GetAuthGameMode<ALQGameMode>();
+            if (bInteract && Mode && Mode->InStreet()) { Mode->Seal(Hero); bInteract=false; }
             if (bDuel && Mode) { Mode->BeginDuel(Hero,ELQEnemyStyle::Blade); }
             if (bRanged && Mode) { Mode->BeginDuel(Hero,ELQEnemyStyle::Ranged); }
             if (bArmored && Mode) { Mode->BeginDuel(Hero,ELQEnemyStyle::Armored); }
-            if (!Mode || Mode->State()==ELQDuel::Training || Mode->State()==ELQDuel::Active)
+            if (!Mode || (!Mode->Finished() && (Mode->State()==ELQDuel::Training || Mode->State()==ELQDuel::Active)))
             {
                 UpdateAim(*Hero,DeltaTime);
                 Hero->Stats()->Guard(bGuardHeld && !Hero->IsDodging() && Hero->GetCharacterMovement()->IsMovingOnGround());

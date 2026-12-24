@@ -1,11 +1,11 @@
-# 项目进度 · 2026-12-23
+# 项目进度 · 2026-12-24
 
-**阶段 3 已通过本机自动验收，下一项是阶段 4。** 试剑庭 0.3.0 提供训练与三种单人挑战，已在本机 Win64 开发包运行。正式 Demo 尚未完成。
+**阶段 3 已通过本机自动验收，下一项是阶段 4。** 0.3.1 默认进入幽灯旧巷，已验证三场战斗、断点复活、封印和重开。训练场改用 -LingQiTraining。正式 Demo 尚未完成。
 
 | 项目 | 位置或状态 |
 |---|---|
 | 项目根目录 | `E:\codex\2026-12-23\new-chat-2\outputs\ProjectLingQi` |
-| 试玩 | [直接启动](PlayLingQi.cmd) 或 [独立程序](Packaging/20261223-220736-431/Windows/ProjectLingQi.exe)，同级 outputs 下有 LingQi-0.3.0-Win64.zip |
+| 试玩 | [直接启动](PlayLingQi.cmd) 或 [独立程序](Packaging/20261224-001235-208/Windows/ProjectLingQi.exe)，同级 outputs 下有 LingQi-0.3.1-Win64.zip |
 | 开发入口 | ProjectLingQi.uproject、StartLingQi.cmd、Tools/LingQi.ps1 |
 | 目标引擎 | UE 5.7.4，`E:\EpicGames\UE_5.7`，已验证 |
 | 启动器 | `E:\EpicGames\Launcher\Portal\Binaries\Win64\EpicGamesLauncher.exe`，已安装并启动过 |
@@ -26,7 +26,7 @@
 
 ## 继续开发的第一件事
 
-按 AGENTS.md 依次读 PROGRESS.md、TECHNICAL_DESIGN.md、KNOWN_ISSUES.md、DEVELOPMENT_PLAN.md，核对 git status 和 PROJECT_BRIEF.md 第八章。以本机 0.3.0 已验证版本为基础。
+按 AGENTS.md 依次读 PROGRESS.md、TECHNICAL_DESIGN.md、KNOWN_ISSUES.md、DEVELOPMENT_PLAN.md，核对 git status 和 PROJECT_BRIEF.md 第八章。以本机 0.3.1 已验证版本为基础，当前只做第一关。
 
 1. 进入阶段 4，先用数据配置约 6.5 米高的玄戟占位体。独立实现主角身后及侧面候选点的地面与体积检查，测空旷内庭、墙角、门洞和台阶。净空不足时禁止穿模，预留局部召唤。
 2. 接 Q 召唤和收回，处理灵力不足、消耗、恢复、重复输入与战斗结算清理。再做跟随、目标共享、自主攻击与 E 指令。给镜头增加双角色同屏检查。

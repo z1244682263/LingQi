@@ -1,3 +1,3 @@
 #pragma once
 #include "CoreTypes.h"
-enum class ELQEnemyStyle : uint8 { Blade, Ranged, Armored };
+enum class ELQEnemyStyle : uint8 { Blade, Ranged, Armored, Serpent };

@@ -149,7 +149,9 @@ void ALQHero::Tick(float DeltaSeconds)
         Combat->ResetState(Combat->MaxHealth());
     }
     LockBlend=FMath::FInterpConstantTo(LockBlend,Locked.IsValid()?1.f:0.f,DeltaSeconds,4.f);
-    Boom->TargetArmLength = 365.f + 75.f*LockBlend;
+    const ALQGameMode* Mode=GetWorld()->GetAuthGameMode<ALQGameMode>();
+    const bool bSummit=Mode && Mode->InStreet() && Mode->Stage()==2;
+    Boom->TargetArmLength = 365.f + (bSummit?195.f:75.f)*LockBlend;
     // 锁定时斜看交战轴，主角和对手分居两侧。攻击方向仍由控制器指向目标。
     Boom->bUsePawnControlRotation = LockBlend<=0.f;
     if (LockBlend>0.f)

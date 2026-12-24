@@ -5,6 +5,7 @@
 #include "Tests/TraversalSmoke.h"
 #include "Tests/CombatSmoke.h"
 #include "Tests/DuelSmoke.h"
+#include "Tests/LevelSmoke.h"
 #include "LQPlayerController.generated.h"
 
 class UInputMappingContext;
@@ -61,6 +62,7 @@ private:
     FLQTraversalSmoke Smoke;
     FLQCombatSmoke CombatSmoke;
     FLQDuelSmoke DuelSmoke;
+    FLQLevelSmoke LevelSmoke;
     FVector2D Axes = FVector2D::ZeroVector;
     bool bRunHeld = false;
     bool bJumpEdge = false;

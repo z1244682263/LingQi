@@ -6,6 +6,8 @@
 #include "AI/LQEnemyStyle.h"
 #include "LQRevenant.generated.h"
 
+class UProceduralMeshComponent;
+class UMaterialInterface;
 class ALQHero;
 class ULQCombatComponent;
 class ULQTrainingAvatar;
@@ -23,8 +25,21 @@ public:
     const TCHAR* Title() const;
     ULQCombatComponent* Stats() const { return Combat; }
     float Warning() const;
+    bool Coiling() const { return CastLeft>0; }
+    int Eruptions() const { return Strikes; }
 private:
     void Think(float DeltaSeconds);
+    void MakeSerpent();
+    void TickSerpent(float Delta);
+    UPROPERTY() TObjectPtr<UMaterialInterface> WardenSurface;
+    UPROPERTY() TObjectPtr<UMaterialInterface> WarningSurface;
+    UPROPERTY(Transient) TObjectPtr<UProceduralMeshComponent> Spirit;
+    UPROPERTY(Transient) TObjectPtr<UProceduralMeshComponent> CircleMark;
+    UPROPERTY(Config) float GeneralHealth=256;
+    UPROPERTY(Config) float StrikePower=29;
+    float CastLeft=0, CastDuration=1, StrikeWait=1.85f, RiseLeft=0, Sway=0;
+    int Strikes=0;
+    FVector Mark=FVector::ZeroVector;
     UPROPERTY(VisibleAnywhere) TObjectPtr<ULQCombatComponent> Combat;
     UPROPERTY(VisibleAnywhere) TObjectPtr<ULQTrainingAvatar> Avatar;
     TWeakObjectPtr<ALQHero> Prey;

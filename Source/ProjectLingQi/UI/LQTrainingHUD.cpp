@@ -5,6 +5,7 @@
 #include "Core/LQGameMode.h"
 #include "Combat/LQCombatComponent.h"
 #include "World/LQTrainingDummy.h"
+#include "World/LQOldStreet.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "EngineUtils.h"
@@ -77,11 +78,23 @@ void ALQTrainingHUD::DrawHUD()
 
     DrawRect(Ink,W-195*S,30*S,165*S,42*S);
     DrawRect(Gilt,W-33*S,30*S,3*S,42*S);
-    Label(TEXT("试剑庭"),W-177*S,50*S,1.16f,Parchment);
     const auto* Mode=GetWorld()->GetAuthGameMode<ALQGameMode>();
+    const bool bStory=Mode && Mode->InStreet();
+    const FVector Site=Hero->GetActorLocation();
+    const TCHAR* Place=Site.X<LQStreet::StairX?TEXT("幽灯旧巷"):Site.X<LQStreet::Landing?TEXT("登山石阶"):TEXT("封槐台");
+    Label(bStory?Place:TEXT("试剑庭"),W-177*S,50*S,1.12f,Parchment);
+    if (bStory && Mode->Finished())
+    {
+        DrawRect(Ink,W*.5f-237*S,H*.38f-72*S,474*S,144*S);
+        DrawRect(Gilt,W*.5f-237*S,H*.38f-72*S,474*S,2*S);
+        Label(TEXT("第一关    幽灯旧巷"),W*.5f,H*.38f-42*S,1.05f,Parchment,.5f);
+        Label(TEXT("古槐已封    挑战完成"),W*.5f,H*.38f-3*S,1.99f,Gilt,.5f);
+        Label(TEXT("F    重新挑战"),W*.5f,H*.38f+42*S,1.05f,Parchment,.5f);
+        return;
+    }
     const auto State=Mode ? Mode->State() : ELQDuel::Training;
     auto* Enemy=Mode ? Mode->Opponent() : nullptr;
-    Label(Enemy ? TEXT("对决") : TEXT("演武"),W-49*S,51*S,.92f,Gilt,1);
+    Label(bStory ? TEXT("壹") : Enemy ? TEXT("对决") : TEXT("演武"),W-49*S,51*S,.92f,Gilt,1);
     bool bCanDrill = false;
     float Warning = -1;
     auto Impact = [&](ULQCombatComponent* Victim, float X, float Y)
@@ -111,7 +124,7 @@ void ALQTrainingHUD::DrawHUD()
         const auto* Foe=Enemy->Stats();
         DrawRect(Ink,W*.5f-171*S,30*S,342*S,47*S);
         Label(Enemy->Title(),W*.5f-156*S,48*S,1.15f,Parchment);
-        if (Enemy->Style()==ELQEnemyStyle::Armored)
+        if (Enemy->Style()==ELQEnemyStyle::Armored || Enemy->Style()==ELQEnemyStyle::Serpent)
         {
             Label(Foe->ArmorLeft()>0 ? FString::Printf(TEXT("护甲  %d"),Foe->ArmorLeft()) : FString(TEXT("破甲")),
                 W*.5f,48*S,1.f,Gilt,.5f);
@@ -120,7 +133,7 @@ void ALQTrainingHUD::DrawHUD()
         Bar(W*.5f-156*S,64*S,312*S,6*S,Foe->Health()/Foe->MaxHealth(),Vermilion);
         Warning=Enemy->Warning();
         FVector2D Point;
-        if (PlayerOwner->ProjectWorldLocationToScreen(Enemy->GetActorLocation()+FVector(0,0,129),Point,true))
+        if (PlayerOwner->ProjectWorldLocationToScreen(Enemy->GetActorLocation()+FVector(0,0,Enemy->Style()==ELQEnemyStyle::Serpent?194:129),Point,true))
         {
             if (Hero->FocusTarget()==Enemy && State==ELQDuel::Active)
             {
@@ -136,6 +149,11 @@ void ALQTrainingHUD::DrawHUD()
             DrawRect(Ink,W*.5f-196*S,H*.27f-40*S,392*S,80*S);
             DrawRect(bWon?Gilt:Vermilion,W*.5f-196*S,H*.27f-40*S,392*S,2*S);
             Label(bWon?TEXT("挑战成功"):TEXT("战败"),W*.5f,H*.27f-10*S,1.86f,bWon?Gilt:Parchment,.5f);
+            if (bStory)
+            {
+                Label(bWon?TEXT("封锁解除    气血已回复"):TEXT("即将在本段起点复活"),W*.5f,H*.27f+19*S,1.f,Parchment,.5f);
+                return;
+            }
             Label(bWon?TEXT("即将返回试剑庭"):TEXT("即将在试剑庭复活"),W*.5f,H*.27f+19*S,1.f,Parchment,.5f);
             return;
         }
@@ -179,7 +197,7 @@ void ALQTrainingHUD::DrawHUD()
     if (Warning>=0)
     {
         DrawRect(Ink,W*.5f-104*S,H-104*S,208*S,45*S);
-        Label(TEXT("来袭"),W*.5f,H-89*S,1.1f,Parchment,.5f);
+        Label(Enemy && Enemy->Coiling()?TEXT("蛇袭    闪出红圈"):TEXT("来袭"),W*.5f,H-89*S,1.1f,Parchment,.5f);
         Bar(W*.5f-92*S,H-73*S,184*S,6*S,Warning,Warning>.79f ? Gilt : Vermilion);
     }
     else if (Stats->ResponseAge()<.8f || Stats->Health()<=0 || Stats->IsGuarding())
@@ -204,10 +222,26 @@ void ALQTrainingHUD::DrawHUD()
         TEXT("WASD  移动     Shift  奔跑     空格  闪避     C  跳跃");
     DrawRect(Ink,30*S,H-82*S,366*S,51*S);
     DrawRect(Gilt,30*S,H-82*S,3*S,51*S);
-    Label(TEXT("左键  轻击     右键  重击     中键  锁定     滚轮  切换"),46*S,H-68*S,.89f,Parchment);
+    Label(bStory?TEXT("左键  轻击     右键  重击     中键  切换锁定"):TEXT("左键  轻击     右键  重击     中键  锁定     滚轮  切换"),46*S,H-68*S,.89f,Parchment);
     Label(Enemy ? TEXT("Ctrl  格挡 / 弹反     空格  闪避     C  跳跃") : Training,
         46*S,H-45*S,.89f,bCanDrill ? Gilt : Parchment);
-    if (!Enemy)
+    if (bStory)
+    {
+        const int32 Stage=Mode->Stage();
+        const bool bNear=Mode->CanSeal(Hero);
+        const double X=Stage==3?LQStreet::Shrine:LQStreet::Trigger[Stage];
+        const double Dist=FVector::Dist2D(Site,FVector(X,0,0))*.01;
+        FString Task=Stage==0?TEXT("穿过幽灯门"):Stage==1?TEXT("沿地裂深入长街"):
+            Stage==2?TEXT("登上石阶，前往封槐台"):TEXT("进入古槐下的金色阵纹");
+        if (Enemy) { Task=Stage==0?TEXT("击败执刃亡灵"):Stage==1?TEXT("躲开飞弹，近身击败术士"):TEXT("重击破甲，击败缚虺将军"); }
+        else if (bNear) { Task=TEXT("F    封印古槐"); }
+        else { Task+=FString::Printf(TEXT("    %.0f 米"),Dist); }
+        DrawRect(Ink,W-310*S,H-82*S,280*S,51*S);
+        DrawRect(Gilt,W-33*S,H-82*S,3*S,51*S);
+        Label(FString::Printf(TEXT("第一关    破除封锁    %d / 3"),Stage),W-49*S,H-68*S,.85f,Gilt,1);
+        Label(Task,W-49*S,H-45*S,1.04f,bNear?Gilt:Parchment,1);
+    }
+    else if (!Enemy)
     {
         DrawRect(Ink,W-390*S,H-82*S,360*S,51*S);
         Label(TEXT("单人挑战"),W-372*S,H-68*S,.87f,Gilt);

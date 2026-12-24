@@ -1,5 +1,8 @@
 #include "AI/LQRevenant.h"
 #include "AI/LQSpiritBolt.h"
+#include "Core/LQGameMode.h"
+#include "Materials/MaterialInterface.h"
+#include "UObject/ConstructorHelpers.h"
 
 #include "Characters/LQHero.h"
 #include "Characters/LQTrainingAvatar.h"
@@ -11,6 +14,10 @@
 ALQRevenant::ALQRevenant()
 {
     PrimaryActorTick.bCanEverTick=true;
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> Skin(TEXT("/Game/LingQi/Materials/M_Warden.M_Warden"));
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> Ground(TEXT("/Game/LingQi/Materials/M_OldStreet.M_OldStreet"));
+    WardenSurface=Skin.Object;
+    WarningSurface=Ground.Object;
     GetCapsuleComponent()->InitCapsuleSize(36,90);
     GetCharacterMovement()->bRunPhysicsWithNoController=true;
     GetCharacterMovement()->MaxStepHeight=LingQi::StepHeight;
@@ -35,6 +42,16 @@ void ALQRevenant::BeginPlay()
         Speed=RetreatSpeed;
         Windup=CastTime;
     }
+    if (Kind==ELQEnemyStyle::Serpent)
+    {
+        SetActorScale3D(FVector(1.44));
+        Speed=250;
+        MeleeRange=181;
+        HealthLimit=GeneralHealth;
+        Stagger=.2f;
+        Combat->EquipArmor(1,.8f);
+        MakeSerpent();
+    }
     GetCharacterMovement()->MaxWalkSpeed=Speed;
     Combat->ResetState(HealthLimit);
     Avatar->Assemble(Combat->Pose().Length,true,Kind);
@@ -50,11 +67,13 @@ const TCHAR* ALQRevenant::Title() const
 {
     if (Kind==ELQEnemyStyle::Ranged) { return TEXT("引魂术士"); }
     if (Kind==ELQEnemyStyle::Armored) { return TEXT("铁甲卫"); }
+    if (Kind==ELQEnemyStyle::Serpent) { return TEXT("缚虺将军"); }
     return TEXT("执刃亡灵");
 }
 
 float ALQRevenant::Warning() const
 {
+    if (Coiling()) { return 1-CastLeft/CastDuration; }
     if (Prepare>0) { return (Windup-Prepare)/(Windup+(Kind==ELQEnemyStyle::Ranged?0.f:Combat->HeavyWindup())); }
     if (Combat->WindingUp()) { return (Windup+Combat->AttackAge())/(Windup+Combat->HeavyWindup()); }
     return -1;
@@ -131,8 +150,13 @@ void ALQRevenant::Think(float DeltaSeconds)
     Repath-=DeltaSeconds;
     if (Repath<=0 || FVector::Dist2D(Here,Waypoint)<18)
     {
-        const auto Next=Route.Next({Here.X,Here.Y},{Goal.X,Goal.Y});
-        Waypoint=FVector(Next.X,Next.Y,Here.Z);
+        const auto* Mode=GetWorld()->GetAuthGameMode<ALQGameMode>();
+        if (Mode && Mode->InStreet()) { Waypoint=Goal; }
+        else
+        {
+            const auto Next=Route.Next({Here.X,Here.Y},{Goal.X,Goal.Y});
+            Waypoint=FVector(Next.X,Next.Y,Here.Z);
+        }
         Repath=.18f;
     }
     const FVector Dir=(Waypoint-Here).GetSafeNormal2D();
@@ -143,6 +167,7 @@ void ALQRevenant::Think(float DeltaSeconds)
 void ALQRevenant::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    if (Spirit) { TickSerpent(DeltaSeconds); }
     Think(DeltaSeconds);
     Combat->Advance(DeltaSeconds);
     auto Pose=Combat->Pose();

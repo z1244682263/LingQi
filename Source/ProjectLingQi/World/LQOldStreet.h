@@ -1,0 +1,53 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "LQOldStreet.generated.h"
+
+class UInstancedStaticMeshComponent;
+class UStaticMesh;
+class UMaterialInterface;
+
+namespace LQStreet
+{
+constexpr int Top=1600, StairX=9400, Steps=80, Tread=40, Rise=20;
+constexpr int Landing=StairX+Steps*Tread, Tree=16500, Shrine=16040;
+constexpr int Trigger[]={1420,5650,13050};
+constexpr int Encounter[]={3450,6740,14800};
+constexpr int Barrier[]={4830,8820,15660};
+constexpr int Checkpoint[]={0,5130,12750};
+}
+
+UCLASS()
+class PROJECTLINGQI_API ALQOldStreet : public AActor
+{
+    GENERATED_BODY()
+public:
+    ALQOldStreet();
+    bool Build();
+    void SetProgress(int Cleared);
+    void ShutBehind(int Zone);
+private:
+    using FBatch=UInstancedStaticMeshComponent;
+    UPROPERTY() TObjectPtr<UStaticMesh> Cube;
+    UPROPERTY() TObjectPtr<UStaticMesh> Ball;
+    UPROPERTY() TObjectPtr<UStaticMesh> Cylinder;
+    UPROPERTY() TObjectPtr<UMaterialInterface> Stone;
+    UPROPERTY() TObjectPtr<UMaterialInterface> Sky;
+    UPROPERTY() TObjectPtr<UMaterialInterface> Bark;
+    UPROPERTY(Transient) TArray<TObjectPtr<UInstancedStaticMeshComponent>> Batches;
+    UPROPERTY(Transient) TArray<TObjectPtr<UInstancedStaticMeshComponent>> Wards;
+    UPROPERTY(Transient) TObjectPtr<UInstancedStaticMeshComponent> Rear;
+    FRandomStream Dice{1776};
+    FBatch* Batch(uint32 Hex,float Light=0,bool bSolid=false,int Shape=0,bool bRoad=false);
+    void Box(FBatch* Group,FVector Center,FVector Size,FRotator Rot=FRotator::ZeroRotator);
+    void Beam(FBatch* Group,FVector A,FVector B,double Width,double Depth=0);
+    void LightAt(FVector Site,FLinearColor Color,float Intensity,float Range);
+    void Lantern(FVector Point,double Scale,bool bLit);
+    void Road();
+    void Buildings();
+    void Gate();
+    void Summit();
+    void BuildTree();
+    void Skyline();
+};

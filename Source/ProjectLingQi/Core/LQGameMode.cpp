@@ -4,6 +4,9 @@
 #include "AI/LQRevenant.h"
 #include "Combat/LQCombatComponent.h"
 #include "EngineUtils.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+#include "World/LQOldStreet.h"
 #include "Core/LQPlayerController.h"
 #include "World/CourtyardLayout.h"
 #include "World/LQCourtyard.h"
@@ -23,7 +26,7 @@ ALQGameMode::ALQGameMode()
 
 void ALQGameMode::BeginDuel(ALQHero* Hero, ELQEnemyStyle Type)
 {
-    if (!CourtStart || Duel!=ELQDuel::Training || !Hero || Hero->Stats()->Health()<=0 ||
+    if (Street || !CourtStart || Duel!=ELQDuel::Training || !Hero || Hero->Stats()->Health()<=0 ||
         Hero->IsDodging() || Hero->Stats()->IsAttacking()) { return; }
     const FVector Start(140,0,100), End(1190,0,100);
     Hero->EnterCourt(Start);
@@ -48,6 +51,7 @@ void ALQGameMode::BeginDuel(ALQHero* Hero, ELQEnemyStyle Type)
 void ALQGameMode::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    if (Street) { TickStreet(DeltaSeconds); return; }
     if (Duel==ELQDuel::Active)
     {
         if (Participant->Stats()->Health()<=0) { Duel=ELQDuel::Defeat; }
@@ -79,6 +83,21 @@ void ALQGameMode::InitGame(const FString& MapName, const FString& Options, FStri
         return;
     }
 
+    const TCHAR* Line=FCommandLine::Get();
+    if (!FParse::Param(Line,TEXT("LingQiTraining")) && !FParse::Param(Line,TEXT("LingQiSmoke")) &&
+        !FParse::Param(Line,TEXT("LingQiCombat")) && !FParse::Param(Line,TEXT("LingQiDuel")))
+    {
+        Street=GetWorld()->SpawnActor<ALQOldStreet>();
+        if (Street && Street->Build())
+        {
+            CourtStart=GetWorld()->SpawnActor<APlayerStart>(APlayerStart::StaticClass(),FVector(0,0,100),FRotator::ZeroRotator);
+            if (CourtStart) { SetActorTickEnabled(true); return; }
+        }
+        ErrorMessage=TEXT("LingQi failed to build Old Street or spawn player start");
+        UE_LOG(LogTemp,Error,TEXT("%s"),*ErrorMessage);
+        return;
+    }
+
     ALQCourtyard* Arena = GetWorld()->SpawnActor<ALQCourtyard>();
     if (!Arena || !Arena->BuildCourt())
     {
@@ -106,4 +125,80 @@ void ALQGameMode::InitGame(const FString& MapName, const FString& Options, FStri
 AActor* ALQGameMode::ChoosePlayerStart_Implementation(AController* Player)
 {
     return IsValid(CourtStart) ? CourtStart.Get() : Super::ChoosePlayerStart_Implementation(Player);
+}
+
+bool ALQGameMode::CanSeal(const ALQHero* Hero) const
+{
+    if (!Street || Zone!=3 || !Hero || bComplete) { return false; }
+    const FVector P=Hero->GetActorLocation();
+    return FVector::Dist2D(P,FVector(LQStreet::Shrine,0,LQStreet::Top))<=285 && P.Z<LQStreet::Top+150;
+}
+
+void ALQGameMode::Seal(ALQHero* Hero)
+{
+    if (bComplete)
+    {
+        bComplete=false;
+        Zone=0;
+        Street->SetProgress(0);
+        Hero->EnterCourt(CourtStart->GetActorLocation());
+        Hero->GetController()->SetControlRotation(FRotator(8,0,0));
+        return;
+    }
+    if (CanSeal(Hero) && !Hero->IsDodging())
+    {
+        bComplete=true;
+        Hero->Stats()->Guard(false);
+        UE_LOG(LogTemp,Display,TEXT("LQ_STREET sealed at %.0f"),Hero->GetActorLocation().X);
+    }
+}
+
+void ALQGameMode::TickStreet(float Delta)
+{
+    using namespace LQStreet;
+    auto* Controller=GetWorld()->GetFirstPlayerController();
+    auto* Hero=Controller?Cast<ALQHero>(Controller->GetPawn()):nullptr;
+    if (!Hero || bComplete || Zone>=3) { return; }
+    const double Height=Zone==2?Top:0;
+    if (Duel==ELQDuel::Training)
+    {
+        if (Hero->GetActorLocation().X<Trigger[Zone]) { return; }
+        constexpr ELQEnemyStyle Kind[]={ELQEnemyStyle::Blade,ELQEnemyStyle::Ranged,ELQEnemyStyle::Serpent};
+        const FTransform At(FRotator(0,180,0),FVector(Encounter[Zone],0,Height+(Zone==2?139:100)));
+        Enemy=GetWorld()->SpawnActorDeferred<ALQRevenant>(ALQRevenant::StaticClass(),At);
+        if (!Enemy) { return; }
+        Enemy->Hunt(Hero,Kind[Zone]);
+        Enemy->FinishSpawning(At);
+        Street->ShutBehind(Zone);
+        Hero->SetTarget(Enemy);
+        Duel=ELQDuel::Active;
+        UE_LOG(LogTemp,Display,TEXT("LQ_STREET battle %d"),Zone+1);
+        return;
+    }
+    if (Duel==ELQDuel::Active)
+    {
+        if (Hero->Stats()->Health()<=0) { Duel=ELQDuel::Defeat; }
+        else if (Enemy->Stats()->Health()<=0) { Duel=ELQDuel::Victory; }
+        else { return; }
+        ResetIn=Duel==ELQDuel::Victory?1.3f:2.3f;
+        Hero->SetTarget(nullptr);
+        UE_LOG(LogTemp,Display,TEXT("LQ_STREET battle %d result=%s"),Zone+1,
+            Duel==ELQDuel::Victory?TEXT("won"):TEXT("lost"));
+    }
+    if ((ResetIn-=Delta)>0) { return; }
+    Enemy->Destroy();
+    Enemy=nullptr;
+    if (Duel==ELQDuel::Victory)
+    {
+        ++Zone;
+        Hero->Stats()->ResetState(Hero->Stats()->MaxHealth());
+        Controller->SetControlRotation(FRotator(Zone==2?13:Zone==3?10:0,0,0));
+    }
+    else
+    {
+        Hero->EnterCourt(FVector(Checkpoint[Zone],0,Height+100));
+        Controller->SetControlRotation(FRotator(Zone==0?8:0,0,0));
+    }
+    Street->SetProgress(Zone);
+    Duel=ELQDuel::Training;
 }

@@ -68,7 +68,7 @@ bool ALQCourtyard::BuildCourt()
 
     auto* Bed = Batch(FColor(107, 122, 139), true);
     auto* Stone = Batch(FColor(70, 82, 103), true);
-    auto* Vermilion = Batch(FColor(151, 45, 33), true);
+    auto* PierRed = Batch(FColor(151, 45, 33), true);
     auto* Steps = Batch(FColor(149, 145, 135), true);
     auto* Roof = Batch(FColor(32, 41, 58), false);
     auto* Brass = Batch(FColor(229, 164, 75), false);
@@ -85,7 +85,7 @@ bool ALQCourtyard::BuildCourt()
         using LingQi::EBlock;
         auto* Group = Stone;
         if (B.Kind == EBlock::Ground) { Group = Bed; }
-        if (B.Kind == EBlock::Pier || B.Kind == EBlock::Lintel) { Group = Vermilion; }
+        if (B.Kind == EBlock::Pier || B.Kind == EBlock::Lintel) { Group = PierRed; }
         if (B.Kind == EBlock::Step || B.Kind == EBlock::Hurdle) { Group = Steps; }
         Box(Group, B.X,B.Y,B.Z, B.Width,B.Depth,B.Height);
         if (B.Kind == EBlock::Wall || B.Kind == EBlock::Pier)
