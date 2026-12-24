@@ -1,6 +1,6 @@
 @echo off
 setlocal
-set "gamepath=%~dp0Packaging\20261224-154314-237\Windows"
+set "gamepath=%~dp0Packaging\20261224-202836-642\Windows"
 if not exist "%gamepath%\ProjectLingQi.exe" (
     echo Game package missing. See README.md.
     pause
