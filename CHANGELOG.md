@@ -1,3 +1,9 @@
+## Blender 联合制作 · 2026-12-25
+
+加入 Blender 六层网格和重新导出脚本，替换老树，调整建筑、绳结和材质。
+
+[对照与运行记录](ArtReview/Heritage.md)
+
 ## 场景 E 轮 · 2026-12-25
 
 新增主地图、摄影机序列、漫游、Niagara 辅助粒子、材质和 4K 渲染预设。 [画面记录](ArtReview/README.md)

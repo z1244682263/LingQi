@@ -101,8 +101,8 @@ void ALQOldStreet::BuildTree()
     auto* Part=NewObject<UProceduralMeshComponent>(this);
     Scenery(Part);
     M.Flush(Part,Furrow);
-    LightAt(Base+V(-479,0,245),FLinearColor(1,.32,.18),1470,889);
-    LightAt(Base+V(-557,323,965),FLinearColor(.62,.66,.96),8700,1561);
+    LightAt(Base+V(-479,0,245),FLinearColor(1,.32,.18),2490,889);
+    LightAt(Base+V(-557,323,965),FLinearColor(.62,.66,.96),13400,1561);
 }
 
 void ALQOldStreet::Skyline()

@@ -81,9 +81,9 @@ for side in (-1,1):
    block((x+6,y*side,11+j*19),165-j*8,18,23,0x44535c)
  for h in [593,719]:
   for j in range(4):
-   y=side*(215-j*14)
-   z=h+(1 if h<656 else -1)*(4+j*5)
-   tube([(732,y,z),(732,y-25*side,z),(732,y-25*side,z+(7 if h<656 else -7))],[2.2,2.2,1.6],7,0xb9a674)
+   y=side*(222-j*6)
+   z=h+(1 if h<656 else -1)*(3+j*2)
+   tube([(732,y,z),(732,y-12*side,z),(732,y-12*side,z+(3 if h<656 else -3))],[2.2,2.2,1.6],7,0xb9a674)
  for j in range(8):
   y=side*(290+j*21)
   curve([(713,y,766),(687,y,783),(677,y,793),(693,y,796)],[9,8,6,2],9,3,0x6c6860)

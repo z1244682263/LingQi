@@ -28,8 +28,8 @@ ALQOldStreet::ALQOldStreet()
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> E(TEXT("/Game/RakshasaStreet/Materials/M_Vesper.M_Vesper"));
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> F(TEXT("/Game/LingQi/Materials/M_Warden.M_Warden"));
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> G(TEXT("/Game/RakshasaStreet/Materials/M_Silt.M_Silt"));
-    static ConstructorHelpers::FObjectFinder<UMaterialInterface> H(TEXT("/Game/LingQi/Materials/M_TideGate.M_TideGate"));
-    static ConstructorHelpers::FObjectFinder<UMaterialInterface> I(TEXT("/Game/LingQi/Materials/M_Tenement.M_Tenement"));
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> H(TEXT("/Game/RakshasaStreet/Materials/M_Veil.M_Veil"));
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> I(TEXT("/Game/RakshasaStreet/Materials/M_Patina.M_Patina"));
     Asphalt=G.Object; Curtain=H.Object; Plaster=I.Object;
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> W(TEXT("/Game/RakshasaStreet/Materials/M_Weather.M_Weather"));
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> T(TEXT("/Game/RakshasaStreet/Materials/M_Furrow.M_Furrow"));
@@ -99,7 +99,7 @@ void ALQOldStreet::LightAt(V Site,FLinearColor Color,float Intensity,float Range
     Light->SetLightColor(Color);
     Light->SetIntensity(Intensity);
     Light->SetAttenuationRadius(Range);
-    Light->SetCastShadows(false);
+    Light->SetCastShadows(Site.X>15800 && Intensity>5000);
     if (GetWorld()->GetMapName().EndsWith(TEXT("MainWorld"))) { Light->SetFlags(RF_Transient); }
     else { AddInstanceComponent(Light); }
     Light->RegisterComponent();

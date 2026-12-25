@@ -1,3 +1,9 @@
+## Blender 联合制作 · 2026-12-25
+
+首次运行新材质时水幕缺失，复拍和 MRQ 中正常。新树干略遮高位红绳，外围楼宇和次级木牌重复，远景未重建。
+
+[对照与运行记录](ArtReview/Heritage.md)
+
 ## 场景 E 轮 · 2026-12-25
 
 远景重复，粒子偏亮，未重新打包。电影模式不生成默认角色，VFXFilm 有一次 SpawnActor 未指定类警告。编辑器生成时有两条未定位的 LogAutomationTest Condition failed，生成后 MRQ 已成功重载并输出。初次空渲染设备创建地图失败，改用 D3D 离屏成功。 [画面记录](ArtReview/README.md)

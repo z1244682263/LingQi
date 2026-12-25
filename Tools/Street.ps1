@@ -27,7 +27,7 @@ function Invoke-StreetEngine([string[]]$Options,[string]$Tag){
  if($Job.ExitCode -ne 0 -or (Select-String -LiteralPath $Log -Pattern 'LogPython: Error:|Fatal error|LQ_.* FAIL' -Quiet)){throw "Inspect $Log"}
 }
 if($Mode -in 'Materials','Director'){
- $Jobs=if($Mode -eq 'Materials'){@('ArtSurfaces','Dusk','Motes')}else{@('Director','Proof','Daily')}
+ $Jobs=if($Mode -eq 'Materials'){@('ArtSurfaces','Dusk','Motes','Patina')}else{@('Director','Proof','Daily')}
  foreach($Name in $Jobs){
   $Script=(Resolve-Path "Tools\$Name.py").Path
   $Options=@('-EnablePlugins=PythonScriptPlugin,MovieRenderPipeline,SequencerScripting')

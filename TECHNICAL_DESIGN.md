@@ -1,3 +1,9 @@
+## Blender 联合制作 · 2026-12-25
+
+Heritage.cpp 从 UFS 读取两组厘米坐标网格，数据含坐标、法线、线性顶点色和反绕序索引。UE 程序网格保留游戏简化碰撞。
+
+[对照与运行记录](ArtReview/Heritage.md)
+
 ## 场景 E 轮 · 2026-12-25
 
 MainWorld 包含场景生成器与 StreetLens。PostRegisterAllComponents 挂接瞬态几何。游戏从 Entry 加载。ScenePath.py 统一生成运行时路径与序列关键帧。 [画面记录](ArtReview/README.md)
