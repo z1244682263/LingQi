@@ -24,6 +24,7 @@ class PROJECTLINGQI_API ALQOldStreet : public AActor
     GENERATED_BODY()
 public:
     ALQOldStreet();
+    virtual void OnConstruction(const FTransform& Transform) override;
     bool Build();
     void SetGateOpening(float Amount);
     void SetProgress(int Cleared);
@@ -59,6 +60,11 @@ private:
     void Lantern(FVector Point,double Scale,bool bLit);
     void Road();
     void Buildings();
+    UPROPERTY() TObjectPtr<UMaterialInterface> Grain;
+    UPROPERTY() TObjectPtr<UMaterialInterface> Furrow;
+    UPROPERTY() TObjectPtr<UMaterialInterface> Weather;
+    void Relief(int Start,FVector Pivot,double Size,FBatch* Palette);
+    void Vows(FVector Base);
     void Gate();
     void Summit();
     void BuildTree();

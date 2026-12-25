@@ -1,4 +1,5 @@
 #include "World/LQQuarter.h"
+#include "Materials/MaterialInstanceDynamic.h"
 
 void ALQOldStreet::Hillside()
 {
@@ -89,6 +90,9 @@ void ALQOldStreet::Summit()
     auto* Solid=Batch(0x203039,.04f,true);
     auto* Lime=Facade(0xb5ad9d);
     auto* Timber=Batch(0x332834,.062);
+    auto* OakMID=UMaterialInstanceDynamic::Create(Grain,Timber);
+    OakMID->SetVectorParameterValue(TEXT("Dye"),FLinearColor(.076,.043,.029));
+    Timber->SetMaterial(0,OakMID);
     auto* Tile=Batch(0x26334f,.11);
     auto* Flash=Batch(0x5a6578,.136);
     auto* Blue=Batch(0x25415d,.27);

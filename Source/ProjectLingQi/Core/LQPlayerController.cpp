@@ -279,6 +279,20 @@ void ALQPlayerController::PostProcessInput(const float DeltaTime, const bool bGa
     }
 #endif
     // 同帧先合并方向，再做动作仲裁，避免按键绑定顺序改变闪避方向。
+    if (FParse::Param(FCommandLine::Get(),TEXT("LingQiTour")))
+    {
+        if (auto* Hero=MainHero())
+        {
+            Hero->Drive(Axes,IsInputKeyDown(EKeys::LeftShift),WasInputKeyJustPressed(EKeys::SpaceBar),false);
+            if (Hero->GetCharacterMovement()->IsFlying())
+            {
+                Hero->AddMovementInput(FVector::UpVector,Axes.Y*GetControlRotation().Vector().Z+
+                    IsInputKeyDown(EKeys::SpaceBar)-IsInputKeyDown(EKeys::LeftControl));
+            }
+        }
+        Axes=FVector2D::ZeroVector;
+        return;
+    }
     if (bTitlePending && MainHero())
     {
         bTitlePending=false;

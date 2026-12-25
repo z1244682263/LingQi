@@ -26,6 +26,10 @@ ALQOldStreet::ALQOldStreet()
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> H(TEXT("/Game/LingQi/Materials/M_TideGate.M_TideGate"));
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> I(TEXT("/Game/LingQi/Materials/M_Tenement.M_Tenement"));
     Asphalt=G.Object; Curtain=H.Object; Plaster=I.Object;
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> W(TEXT("/Game/RakshasaStreet/Materials/M_Weather.M_Weather"));
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> T(TEXT("/Game/RakshasaStreet/Materials/M_Furrow.M_Furrow"));
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> L(TEXT("/Game/RakshasaStreet/Materials/M_Elm.M_Elm"));
+    Weather=W.Object; Furrow=T.Object; Grain=L.Object;
     Cube=A.Object; Ball=B.Object; Cylinder=C.Object; Stone=D.Object; Sky=E.Object; Bark=F.Object;
     auto Sun=CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Moon"));
     Sun->SetupAttachment(GetRootComponent());
@@ -60,7 +64,7 @@ ALQOldStreet::FBatch* ALQOldStreet::Batch(uint32 Hex,float Light,bool bSolid,int
     Mesh->SetGenerateOverlapEvents(false);
     Mesh->SetCanEverAffectNavigation(false);
     Mesh->SetCastShadow(Light<.5f);
-    auto* Mat=UMaterialInstanceDynamic::Create(Stone,Mesh);
+    auto* Mat=UMaterialInstanceDynamic::Create(Light<.35f && Shape==0?Weather.Get():Stone.Get(),Mesh);
     Mat->SetVectorParameterValue(TEXT("Dye"),FLinearColor::FromSRGBColor(FColor(Hex>>16,(Hex>>8)&255,Hex&255)));
     Mat->SetScalarParameterValue(TEXT("Radiance"),Light);
     Mat->SetScalarParameterValue(TEXT("Paving"),bRoad?1.f:0.f);
@@ -102,8 +106,15 @@ void ALQOldStreet::Lantern(V Point,double Scale,bool bLit)
     if(bLit) { LightAt(Point+V(0,0,-15),FLinearColor(1,.225f,.05f),2650*Scale,520*Scale); }
 }
 
+void ALQOldStreet::OnConstruction(const FTransform& Transform)
+{
+    Super::OnConstruction(Transform);
+    if (GetWorld() && GetWorld()->GetMapName().EndsWith(TEXT("MainWorld")) && Build()) { SetProgress(3); }
+}
+
 bool ALQOldStreet::Build()
 {
+    if (!Batches.IsEmpty()) { return true; }
     if (!Asphalt || !Curtain || !Plaster || !Cube || !Ball || !Cylinder || !Sky || !Stone || !Bark) { return false; }
     for(int I=0;I<14;++I)
     {

@@ -167,6 +167,7 @@ void ALQPlayerController::ActOnPanel(int Direction)
 
 bool ALQPlayerController::InputKey(const FInputKeyEventArgs& Params)
 {
+    if (FParse::Param(FCommandLine::Get(),TEXT("LingQiTour"))) { return Super::InputKey(Params); }
     const FKey Key=Params.Key;
     if (Key==EKeys::Tab && Params.Event==IE_Pressed)
     {

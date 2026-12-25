@@ -55,6 +55,7 @@ private:
     void StartTrial(ALQHero* Hero);
     void TickTrial(ALQHero* Hero,float Delta);
     int TourFrame=0;
+    double FilmTime=-1;
     UPROPERTY(Transient) TObjectPtr<class ACameraActor> TourCamera;
     void TickTour();
     void TickStreet(float Delta);

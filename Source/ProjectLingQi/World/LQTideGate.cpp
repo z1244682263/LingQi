@@ -7,7 +7,7 @@ void ALQOldStreet::Gate()
     auto* Solid=Batch(0x24353e,.066f,true);
     auto* Frame=Facade(0x3a535c);
     auto* Band=Batch(0x557485,.16);
-    auto* Letter=Batch(0xa4ece7,1.46);
+    auto* Letter=Batch(0x96dfdd,.84);
     auto* Stud=Batch(0x628491,.095,false,1);
     auto* Edges=Batch(0x58e8ed,1.85);
     auto* Middle=Batch(0);
@@ -65,19 +65,17 @@ void ALQOldStreet::Gate()
     auto* Plate=Batch(0x1a303d,.05);
     Box(Band,{781,0,656},{50,521,161});
     Box(Plate,{751,0,656},{18,490,138});
-    auto Mark=[&](int LetterIndex,double A,double B,double C,double D)
+    Relief(0,{739,0,656},112,Letter);
+    for(double D:{-1.,1.})
     {
-        Beam(Letter,{738,(LetterIndex-1)*143.+(A-5)*9.6,660+(5-B)*9.6},
-                    {738,(LetterIndex-1)*143.+(C-5)*9.6,660+(5-D)*9.6},7.);
-    };
-    Mark(0,5,0,5,10); Mark(0,0,3,0,10); Mark(0,0,10,10,10); Mark(0,10,10,10,3);
-    for(int H:{1,6}) {Mark(0,H+2,1,H,4);Mark(0,H,4,H+1,4);Mark(0,H+2,3,H,7);Mark(0,H,7,H+2,6);Mark(0,H+2,6,H+3,8);}
-    Mark(1,2,0,2,6); Mark(1,0,3,1,5); Mark(1,4,2,2,4); Mark(1,2,5,0,10);
-    Mark(1,2,6,4,9);Mark(1,4,1,10,1);Mark(1,8,1,8,10);Mark(1,8,10,6,9);
-    Mark(2,1,2,9,2);Mark(2,3,0,3,4);Mark(2,7,0,7,4);Mark(2,0,4,10,4);
-    Mark(2,4,4,0,7);Mark(2,6,4,10,7);Mark(2,3,6,7,6);Mark(2,7,6,7,8);
-    Mark(2,7,8,3,8);Mark(2,3,6,3,10);Mark(2,3,10,9,10);Mark(2,9,10,9,9);
-
+        for(double Z:{-1.,1.})
+        {
+            Beam(Band,{738,D*244,656+Z*49},{738,D*224,656+Z*69},9);
+            Box(Stud,{735,D*222,656+Z*45},{8,13,13});
+        }
+        Box(Band,{740,0,656+D*66},{8,452,6});
+        Box(Band,{740,D*244,656},{8,6,99});
+    }
     // Curved roof beds, overlapping barrel tiles, circular end caps and curled ridge ends.
     FMesh M;
     const FFinish Tile(0x344957,.65),Edge(0x627989,.57,.18),Dark(0x1b2932,.85),Steel(0x4a606e,.56,.31);

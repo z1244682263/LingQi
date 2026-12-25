@@ -5,17 +5,12 @@ void ALQOldStreet::BuildTree()
     using namespace LQDistrict;
     using namespace LQCostume;
     FMesh M;
-    const FFinish Wood(0x584542,.93),Cord(0x991a16,.76),Knuckle(0x473432,.96),Gold(0xa5894b,.79);
+    const FFinish Wood(0x67554c,.93),Cord(0x991a16,.76),Knuckle(0x473432,.96),Gold(0xa5894b,.79);
     const V Base(Tree+291,-531,Top);
     auto* Core=Batch(0x382d35,0,true,2);
     Core->SetHiddenInGame(true);
     Core->SetCastShadow(false);
     Box(Core,Base+V(0,0,337),{402,403,697});
-    auto* Paint=Batch(0x9e221f,.18);
-    auto* Red=Batch(0xc9412e,.17);
-    auto* Tag=Batch(0xb74e38,.26);
-    auto* Char=Batch(0x582322,.06);
-    auto* Braid=Batch(0x9f2223,.18);
     FRandomStream R(63474);
     auto Trunk=[&](double T)
     {
@@ -79,15 +74,6 @@ void ALQOldStreet::BuildTree()
         const double H=650.+I*32;
         Limb(Base+V(0,0,H),Radial(I*2.4)*R.FRandRange(408,733)+V(0,0,R.FRandRange(223,527)),R.FRandRange(76,129),5);
     }
-    for(int I=0;I<9;++I)
-    {
-        M.Cord(Cord,5.3,[&](double T)
-        {
-            const double A=Circle*T;
-            const double Z=.22+I*.009+.004*Sin(A*3+I);
-            return Trunk(Z)+Radial(A)*(298+7*Sin(5*A));
-        },94,6);
-    }
     for(int I=0;I<5;++I)
     {
         M.Cord(Cord,5.3,[&](double T)
@@ -97,24 +83,11 @@ void ALQOldStreet::BuildTree()
             return Trunk(Z)+Radial(A)*(Wide(Z)+24);
         },102,6);
     }
-    for(int I=0;I<103;++I)
-    {
-        const double A=I*Circle/103.;
-        const V D=Radial(A);
-        const V P=Trunk(.265)+D*(306+7*Sin(5*A));
-        const double L=R.FRandRange(28,91);
-        const V Q=P+D*R.FRandRange(8,25)-V(0,0,L);
-        const FRotator Tilt(R.FRandRange(-14,10),A*57.29578+R.FRandRange(-24,24),R.FRandRange(-16,16));
-        const V Out=Tilt.Vector();
-        Beam(Braid,P,Q,2.);
-        Box(I%3==0?Tag:I%3==1?Paint:Red,Q,{5,18,65},Tilt);
-        Box(Char,Q+Out*3+V(0,0,24),{2,4,4},Tilt);
-        for(int K=-1;K<=1;++K) { Box(Char,Q+Out*3+V(0,0,K*11.-4),{1.5,3.,8.},Tilt); }
-    }
+    Vows(Base);
     auto* Part=NewObject<UProceduralMeshComponent>(this);
     Scenery(Part);
-    M.Flush(Part,Bark);
-    LightAt(Base+V(-479,0,245),FLinearColor(1,.32,.18),3880,889);
+    M.Flush(Part,Furrow);
+    LightAt(Base+V(-479,0,245),FLinearColor(1,.32,.18),1470,889);
     LightAt(Base+V(-557,323,965),FLinearColor(.62,.66,.96),8700,1561);
 }
 
