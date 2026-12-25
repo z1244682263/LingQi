@@ -43,7 +43,7 @@ private:
     float LastOpening=-1.f;
     FBatch* Facade(uint32 Hex);
     void Scenery(class UProceduralMeshComponent* Part);
-    void TextSign(FBatch* Ink,FVector Origin,const FString& Caption,double Height,bool Vertical=false);
+    void TextSign(FBatch* SignInk,FVector Origin,const FString& Caption,double Height,bool Vertical=false);
     void Hillside();
     void LaneDetails();
     UPROPERTY(Transient) TArray<TObjectPtr<UInstancedStaticMeshComponent>> Batches;

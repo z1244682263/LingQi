@@ -93,15 +93,15 @@ void ALQOldStreet::Buildings()
                 {
                     Box(Invert?DarkSign:Lamp,{SX+Side*20,SY,Z},{5,W,Size});
                     if (Side>0) { continue; }
-                    auto* Ink=Invert?Lamp:DarkSign;
+                    auto* SignInk=Invert?Lamp:DarkSign;
                     const TCHAR* Names[]={TEXT("山海"),TEXT("川月"),TEXT("白水"),TEXT("春日"),TEXT("青山"),
                         TEXT("日光"),TEXT("三木"),TEXT("明月"),TEXT("小川"),TEXT("云中"),TEXT("千叶"),TEXT("花田")};
                     const int Index=(I+(S>0?6:0))%12;
-                    TextSign(Ink,{SX-25,SY,Z},Names[Index],Vertical?60:46,Vertical);
+                    TextSign(SignInk,{SX-25,SY,Z},Names[Index],Vertical?60:46,Vertical);
                     for(double D:{-1.,1.})
                     {
-                        if (Vertical) { Box(Ink,{SX-24,SY,Z+D*102},{3,56,2}); }
-                        else { Box(Ink,{SX-24,SY+D*80,Z},{3,2,45}); }
+                        if (Vertical) { Box(SignInk,{SX-24,SY,Z+D*102},{3,56,2}); }
+                        else { Box(SignInk,{SX-24,SY+D*80,Z},{3,2,45}); }
                     }
                 }
                 for(double D:{-1.,1.}) { Box(Batches[Iron],{SX,SY+S*101,Z+D*(Size*.32)},{12,202,11}); }
@@ -153,7 +153,7 @@ void ALQOldStreet::Buildings()
 }
 
 // Two-character projecting signs. The polylines are measured on a ten-unit writing grid.
-void ALQOldStreet::TextSign(FBatch* Ink,FVector Origin,const FString& Caption,double Height,bool Vertical)
+void ALQOldStreet::TextSign(FBatch* SignInk,FVector Origin,const FString& Caption,double Height,bool Vertical)
 {
     using V=FVector;
     for(int I=0;I<Caption.Len();++I)
@@ -167,7 +167,7 @@ void ALQOldStreet::TextSign(FBatch* Ink,FVector Origin,const FString& Caption,do
             for (int Code:Points)
             {
                 const V B=Center+V(0,(Code/10-4.5)*Height*.1,(4.5-Code%10)*Height*.1);
-                if (!First) { Beam(Ink,A,B,Height*.088); }
+                if (!First) { Beam(SignInk,A,B,Height*.088); }
                 First=false;
                 A=B;
             }
