@@ -69,6 +69,7 @@ private:
     UPROPERTY() TObjectPtr<class UNiagaraSystem> Motes;
     void Gate();
     void Summit();
+    bool Heritage(const FString& Name,FVector Base,UMaterialInterface* Finish);
     void BuildTree();
     void Skyline();
 };

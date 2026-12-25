@@ -11,6 +11,8 @@ void ALQOldStreet::BuildTree()
     Core->SetHiddenInGame(true);
     Core->SetCastShadow(false);
     Box(Core,Base+V(0,0,337),{402,403,697});
+    if(!Heritage(TEXT("Sophora"),Base,Furrow))
+    {
     FRandomStream R(63474);
     auto Trunk=[&](double T)
     {
@@ -84,13 +86,14 @@ void ALQOldStreet::BuildTree()
         const double H=650.+I*32;
         Limb(Base+V(0,0,H),Radial(I*2.4)*R.FRandRange(408,733)+V(0,0,R.FRandRange(223,527)),R.FRandRange(76,129),5);
     }
+    }
     for(int I=0;I<5;++I)
     {
         M.Cord(Cord,5.3,[&](double T)
         {
             const double A=Circle*T;
             const double Z=.54+I*.035+.051*Sin(A*2+I*.83);
-            return Trunk(Z)+Radial(A)*(Wide(Z)+24);
+            return Base+V(28,-74,Z*1180-59)+Radial(A)*(222+16*Sin(3*A+Z*12));
         },102,6);
     }
     Vows(Base);
