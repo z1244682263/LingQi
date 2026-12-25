@@ -212,6 +212,43 @@ void ALQOldStreet::Summit()
     }
     LightAt(Door+V(-128,0,174),FLinearColor(1,.316,.084),6800,645);
     LightAt(House+V(-982,-713,769),FLinearColor(.55,.48,1),27700,1420);
+    for(int I=-10;I<=10;++I)
+    {
+        const V P=Front+V(-79,I*56.,731);
+        Beam(Timber,P,P+V(64,0,-68),14,17);
+        Box(Frame,P+V(0,0,-3),{113,21,18});
+        Box(Flash,P+V(-47,0,16),{8,26,9});
+    }
+    for(double S:{-1.,1.})
+    {
+        const V P=Door+V(-174,154*S,0);
+        Box(Timber,P+V(0,0,183),{23,23,306});
+        Box(Brick,P+V(0,0,44),{37,37,56});
+        Beam(Timber,P+V(0,0,261),P+V(0,-69*S,315),12,12);
+        Beam(Frame,P+V(-34,0,327),P+V(122,0,371),28,20);
+    }
+    for(int I=-10;I<=10;++I)
+    {
+        const V P=Door+V(-213,I*18.,340);
+        Beam(Tile,P,P+V(163,0,45),19,13);
+        Beam(Flash,P+V(0,0,7),P+V(163,0,52),5,6);
+        Box(Lip,P,{15,15,13},FRotator(90,0,0));
+    }
+    for(int I=-5;I<=5;++I)
+    {
+        Box(Timber,Door+V(-59,I*14.,210),{9,3,93});
+    }
+    for(double Z:{68.,148.,187.,227.}) {Box(Timber,Door+V(-60,0,Z),{8,153,5});}
+    for(int K=0;K<4;++K)
+    {
+        for(int I=0;I<7-K;++I)
+        {
+            const V P=Annex+V(-303,55+18.*I+K*9,32.+17*K);
+            Box(Lip,P,{19,19,92},FRotator(90,I-4,0));
+            Box(Batches[Oak],P+V(-47,0,0),{2,12,12});
+        }
+    }
+    if(!FParse::Param(FCommandLine::Get(),TEXT("LingQiTour")) && !GetWorld()->GetMapName().EndsWith(TEXT("MainWorld")))
     for(double Radius:{191.,201.,241.})
     {
         for(int I=0;I<72;++I)

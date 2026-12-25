@@ -20,9 +20,9 @@ ALQOldStreet::ALQOldStreet()
     static ConstructorHelpers::FObjectFinder<UStaticMesh> B(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> C(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> D(TEXT("/Game/LingQi/Materials/M_OldStreet.M_OldStreet"));
-    static ConstructorHelpers::FObjectFinder<UMaterialInterface> E(TEXT("/Game/LingQi/Materials/M_Evening.M_Evening"));
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> E(TEXT("/Game/RakshasaStreet/Materials/M_Vesper.M_Vesper"));
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> F(TEXT("/Game/LingQi/Materials/M_Warden.M_Warden"));
-    static ConstructorHelpers::FObjectFinder<UMaterialInterface> G(TEXT("/Game/LingQi/Materials/M_RainRoad.M_RainRoad"));
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> G(TEXT("/Game/RakshasaStreet/Materials/M_Silt.M_Silt"));
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> H(TEXT("/Game/LingQi/Materials/M_TideGate.M_TideGate"));
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> I(TEXT("/Game/LingQi/Materials/M_Tenement.M_Tenement"));
     Asphalt=G.Object; Curtain=H.Object; Plaster=I.Object;
@@ -115,7 +115,7 @@ void ALQOldStreet::OnConstruction(const FTransform& Transform)
 bool ALQOldStreet::Build()
 {
     if (!Batches.IsEmpty()) { return true; }
-    if (!Asphalt || !Curtain || !Plaster || !Cube || !Ball || !Cylinder || !Sky || !Stone || !Bark) { return false; }
+    if (!Weather || !Grain || !Furrow || !Asphalt || !Curtain || !Plaster || !Cube || !Ball || !Cylinder || !Sky || !Stone || !Bark) { return false; }
     for(int I=0;I<14;++I)
     {
         const float Bright=I==Scarlet?.27f:I==Candle?1.92f:I==Cold?1.68f:I==Cyan?.57f:I==Paper?.28f:.038f;
@@ -245,14 +245,23 @@ void ALQOldStreet::Road()
     auto* Cracks=Batch(0x030508);
     auto* Ember=Batch(0x92221c,.73);
     auto* Scar=Batch(0x233236,.01);
-    FRandomStream R(221);
+    FRandomStream R(221),Chip(837);
     V A{2120,-15,1};
     for(int I=0;I<78;++I)
     {
         const V B(A.X+R.FRandRange(46,118),FMath::Clamp(A.Y+R.FRandRange(-57,57),-243.,243.),1);
         const double Width=R.FRandRange(7,19)+24*FMath::Exp(-FMath::Square((I-41.)/9.));
         Beam(Scar,A-V(0,0,.56),B-V(0,0,.56),Width+8,1.);
-        Beam(Cracks,A,B,Width,1.35);
+        for(int J=0;J<8;++J)
+        {
+            const V P=FMath::Lerp(A,B,J/8.);
+            const V Q=FMath::Lerp(A,B,(J+1)/8.);
+            Beam(Cracks,P,Q,Width*Chip.FRandRange(.63,1.24),1.35);
+            const double S=J%2?1:-1;
+            const V End=P+V(Chip.FRandRange(-25,30),S*Chip.FRandRange(10,56),0);
+            Beam(Cracks,P,End,Chip.FRandRange(.5,3.),.52);
+            Box(Scar,End,{Chip.FRandRange(2,10),Chip.FRandRange(2,9),Chip.FRandRange(.7,3)},FRotator(9,J*51,12));
+        }
         if(I>30 && I<54 && I%4!=0) { Beam(Ember,A+V(0,0,.86),B+V(0,0,.86),2.1,1); }
         if(I%3==1)
         {

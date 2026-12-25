@@ -25,7 +25,7 @@ void ALQOldStreet::BuildTree()
     M.Grid(Wood,123,51,[&](double U,double T) {return Surface(U*Circle,T);},true);
     for(int I=0;I<29;++I)
     {
-        const double A=I*Circle/29.;
+        const double A=.29+I*(Circle-.58)/28.+UE_DOUBLE_PI;
         const V D=Radial(A);
         const V K=Radial(A+1.57)*R.FRandRange(-128,128);
         const double Span=R.FRandRange(480,871);
@@ -69,6 +69,11 @@ void ALQOldStreet::BuildTree()
             Limb(Q,Child+V(0,0,FMath::Clamp(Up,-110.,159.)),Rad*(S>0?.52:.66),L-1);
         }
     };
+    for(int I=0;I<8;++I)
+    {
+        const V D=Radial(I*2.4+.72);
+        Limb(Base+V(0,0,570+I*55.),D*(715+132*Sin(I*9.))+V(0,0,165+105*Sin(I)),86,5);
+    }
     for(int I=0;I<13;++I)
     {
         const double H=650.+I*32;
@@ -109,10 +114,22 @@ void ALQOldStreet::Skyline()
             const double Gap=FVector::Dist2D({X,Y,0},{16000,0,0});
             const double Width=R.RandRange(8,13)*93;
             const double Depth=R.RandRange(7,13)*102;
-            const double H=R.FRandRange(-380,1671)+FMath::Clamp((Gap-3900.)*.14,0.,1735.);
+            const double H=R.FRandRange(-380,1671)+FMath::Clamp((Gap-3900.)*.19,0.,3900.)+820*FMath::Sin(I*73.+J*2.7);
             auto* Mat=Dusk[R.RandRange(0,2)];
             Box(Mat,{X,Y,(H-5800)/2},{Depth,Width,H+5800});
             Box(Mat,{X+70,Y-41,H+87},{Depth*.53,Width*.61,180});
+            const double Side=Y<0?1:-1;
+            if((I+J)%3!=0)
+            {
+                Box(Mat,{X-139,Y,H+194},{Depth*.35,Width*.37,420});
+                Box(Mat,{X-139,Y,H+408},{Depth*.38,Width*.41,28});
+            }
+            for (int Floor=0;Floor<10;++Floor)
+            {
+                const double Z=H-294*Floor;
+                Box(Mat,{X,Y,Z},{Depth+42,Width+49,22});
+                if(I%3==1) { Box(Mat,{X+133,Y+Side*Width*.5,Z-74},{Depth*.41,136,103}); }
+            }
             if (R.FRand()>.71)
             {
                 Box(Mat,{X+270,Y+97,H+239},{23,23,498});
