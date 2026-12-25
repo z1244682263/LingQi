@@ -86,7 +86,13 @@ void ALQGameMode::Tick(float DeltaSeconds)
 void ALQGameMode::InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage)
 {
     Super::InitGame(MapName, Options, ErrorMessage);
-    // 只为引擎空关卡提供运行时灰盒，未来的正式地图使用自身出生点。
+    if (GetWorld()->GetMapName().EndsWith(TEXT("MainWorld")))
+    {
+        DefaultPawnClass=nullptr;
+        HUDClass=nullptr;
+        PlayerControllerClass=APlayerController::StaticClass();
+        return;
+    }
     if (!GetWorld()->GetMapName().EndsWith(TEXT("Entry")))
     {
         return;

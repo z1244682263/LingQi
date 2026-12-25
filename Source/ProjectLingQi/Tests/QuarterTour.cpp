@@ -29,7 +29,7 @@ void ALQGameMode::TickTour()
 #include "Tests/Path.inl"
     };
     static constexpr int Times[]={6,8,14,21,28,35,43,50,58,66,77};
-    static constexpr FView Detail[]={{200,0,588,7,0,76},{14630,-512,2190,14,0,88},Path[58*24],{15290,210,1950,6,16,64}};
+    static constexpr FView Detail[]={{200,0,588,7,0,76},{14110,-512,2310,13,0,94},Path[58*24],{15310,420,1975,5,11,61}};
     const bool Still=FParse::Param(FCommandLine::Get(),TEXT("LingQiStills"));
     const bool Explore=FParse::Param(FCommandLine::Get(),TEXT("Explore"));
     if (Explore)

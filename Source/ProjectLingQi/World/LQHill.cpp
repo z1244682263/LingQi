@@ -97,7 +97,7 @@ void ALQOldStreet::Summit()
     auto* Flash=Batch(0x5a6578,.136);
     auto* Blue=Batch(0x25415d,.27);
     auto* Frame=Batch(0x1a1c28,.05);
-    auto* Warm=Batch(0xf59c43,1.28);
+    auto* Warm=Batch(0xd88e49,.72);
     auto* Seal=Batch(0xffb951,1.16);
     auto* Jar=Batch(0x1e2933,.13,false,1);
     auto* Lip=Batch(0x504448,.1,false,2);
@@ -112,7 +112,15 @@ void ALQOldStreet::Summit()
             Box(B,Pivot,Side?V(W,Thick,H):V(Thick,W,H));
         };
         Slice(Frame,2,0,142,161,23);
-        Slice(Blue,15,0,124,143,5);
+        Slice(Center.Z>Top+450 && Center.Y<420?Warm:Blue,15,0,124,143,5);
+        for(double D:{-1.,1.})
+        {
+            Slice(Timber,31,71*D,141,9,14);
+            Slice(Frame,24,0,5,144,11,49*D);
+            Slice(Timber,32,0,6,144,9,22*D);
+        }
+        Slice(Timber,29,56,124,4,11);
+        Slice(Timber,29,-55,124,4,11);
         Slice(Flash,22,-81,162,11,28);
         for(int I=1;I<Count;++I) { Slice(Timber,22,0,5,146,8,123.*I/Count-62); }
         Slice(Timber,22,22,136,8,7);
@@ -185,6 +193,13 @@ void ALQOldStreet::Summit()
         for(int K=0;K<12;++K)
         {
             Box(Lime,Annex+V(-214,0,435+K*12),{34,425-K*34.,14});
+        }
+        Beam(Frame,Annex+V(-302,0,609),Annex+V(-302,D*282,407),29,31);
+        Beam(Timber,Annex+V(-249,0,581),Annex+V(-249,D*221,421),21,22);
+        for(int I=0;I<6;++I)
+        {
+            const double H=121-19*I;
+            Box(Timber,Annex+V(-241,D*(I*29.+12),416+H*.5),{21,11,H});
         }
         Box(Timber,Annex+V(-232,D*207,221),{30,28,448});
         Box(Timber,Annex+V(-228,0,D>0?408.:76.),{33,452,23});

@@ -69,7 +69,8 @@ ALQOldStreet::FBatch* ALQOldStreet::Batch(uint32 Hex,float Light,bool bSolid,int
     Mat->SetScalarParameterValue(TEXT("Radiance"),Light);
     Mat->SetScalarParameterValue(TEXT("Paving"),bRoad?1.f:0.f);
     Mesh->SetMaterial(0,Mat);
-    AddInstanceComponent(Mesh);
+    if (GetWorld()->GetMapName().EndsWith(TEXT("MainWorld"))) { Mesh->SetFlags(RF_Transient); }
+    else { AddInstanceComponent(Mesh); }
     Mesh->RegisterComponent();
     return Mesh;
 }
@@ -92,7 +93,8 @@ void ALQOldStreet::LightAt(V Site,FLinearColor Color,float Intensity,float Range
     Light->SetIntensity(Intensity);
     Light->SetAttenuationRadius(Range);
     Light->SetCastShadows(false);
-    AddInstanceComponent(Light);
+    if (GetWorld()->GetMapName().EndsWith(TEXT("MainWorld"))) { Light->SetFlags(RF_Transient); }
+    else { AddInstanceComponent(Light); }
     Light->RegisterComponent();
 }
 void ALQOldStreet::Lantern(V Point,double Scale,bool bLit)
@@ -106,10 +108,10 @@ void ALQOldStreet::Lantern(V Point,double Scale,bool bLit)
     if(bLit) { LightAt(Point+V(0,0,-15),FLinearColor(1,.225f,.05f),2650*Scale,520*Scale); }
 }
 
-void ALQOldStreet::OnConstruction(const FTransform& Transform)
+void ALQOldStreet::PostRegisterAllComponents()
 {
-    Super::OnConstruction(Transform);
-    if (GetWorld() && GetWorld()->GetMapName().EndsWith(TEXT("MainWorld")) && Build()) { SetProgress(3); }
+    Super::PostRegisterAllComponents();
+    if (!IsTemplate() && GetWorld() && GetWorld()->GetMapName().EndsWith(TEXT("MainWorld")) && Build()) { SetProgress(3); }
 }
 
 bool ALQOldStreet::Build()
@@ -294,7 +296,8 @@ void ALQOldStreet::Scenery(UProceduralMeshComponent* Part)
     Part->SetMobility(EComponentMobility::Static);
     Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Part->SetCanEverAffectNavigation(false);
-    AddInstanceComponent(Part);
+    if (GetWorld()->GetMapName().EndsWith(TEXT("MainWorld"))) { Part->SetFlags(RF_Transient); }
+    else { AddInstanceComponent(Part); }
     Part->RegisterComponent();
 }
 

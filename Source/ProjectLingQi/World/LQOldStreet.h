@@ -24,7 +24,7 @@ class PROJECTLINGQI_API ALQOldStreet : public AActor
     GENERATED_BODY()
 public:
     ALQOldStreet();
-    virtual void OnConstruction(const FTransform& Transform) override;
+    virtual void PostRegisterAllComponents() override;
     bool Build();
     void SetGateOpening(float Amount);
     void SetProgress(int Cleared);

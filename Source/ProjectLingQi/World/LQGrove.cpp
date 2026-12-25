@@ -25,7 +25,7 @@ void ALQOldStreet::BuildTree()
     M.Grid(Wood,123,51,[&](double U,double T) {return Surface(U*Circle,T);},true);
     for(int I=0;I<29;++I)
     {
-        const double A=.29+I*(Circle-.58)/28.+UE_DOUBLE_PI;
+        const double A=.71+I*(Circle-1.42)/28.+UE_DOUBLE_PI;
         const V D=Radial(A);
         const V K=Radial(A+1.57)*R.FRandRange(-128,128);
         const double Span=R.FRandRange(480,871);
@@ -44,7 +44,12 @@ void ALQOldStreet::BuildTree()
     Limb=[&](V P,V D,double Rad,int L)
     {
         const V Bend=Radial(R.FRandRange(0,6.28))*D.Size()*.29;
-        const V Q=P+D;
+        V Q=P+D;
+        if(Q.Y>-48 && Q.X>16100 && Q.X<18700)
+        {
+            Q.Z=FMath::Max(Q.Z,2710.+(Q.Y+48)*.18);
+            D=Q-P;
+        }
         M.Curve(Wood.Shade(R.FRandRange(.64,1.34)),P-D*.078,P+D*.36+Bend,Q-D*.43-Bend*.47,Q,Rad,
             !L?.06:.63,.94,L>=3?12:5);
         if(L==0)
