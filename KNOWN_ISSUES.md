@@ -1,3 +1,7 @@
+## 场景 E 轮 · 2026-12-25
+
+远景重复，粒子偏亮，未重新打包。电影模式不生成默认角色，VFXFilm 有一次 SpawnActor 未指定类警告。编辑器生成时有两条未定位的 LogAutomationTest Condition failed，生成后 MRQ 已成功重载并输出。初次空渲染设备创建地图失败，改用 D3D 离屏成功。 [画面记录](ArtReview/README.md)
+
 # 已知问题与处理记录
 
 ## 0.7.0 场景边界

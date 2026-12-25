@@ -1,3 +1,7 @@
+## 场景 E 轮 · 2026-12-25
+
+MainWorld 包含场景生成器与 StreetLens。PostRegisterAllComponents 挂接瞬态几何。游戏从 Entry 加载。ScenePath.py 统一生成运行时路径与序列关键帧。 [画面记录](ArtReview/README.md)
+
 # 技术设计与接入点
 
 ## 0.7.0 场景
