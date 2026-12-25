@@ -19,7 +19,7 @@ void ALQPlayerController::InitMenu()
     if (!Mode || !Mode->Profile()) { return; }
 #if !UE_BUILD_SHIPPING
     const TCHAR* Line=FCommandLine::Get();
-    if (FParse::Param(Line,TEXT("LingQiGuardian")) || FParse::Param(Line,TEXT("LingQiLevel")) ||
+    if (FParse::Param(Line,TEXT("LingQiTour")) || FParse::Param(Line,TEXT("LingQiGuardian")) || FParse::Param(Line,TEXT("LingQiLevel")) ||
         FParse::Param(Line,TEXT("LingQiBond")) || FParse::Param(Line,TEXT("LingQiTrial"))) { return; }
 #endif
     ApplyPreferences(true);

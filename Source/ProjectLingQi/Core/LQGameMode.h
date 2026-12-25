@@ -54,6 +54,9 @@ private:
     void AwardMastery(const ALQHero* Hero,int Index);
     void StartTrial(ALQHero* Hero);
     void TickTrial(ALQHero* Hero,float Delta);
+    int TourFrame=0;
+    UPROPERTY(Transient) TObjectPtr<class ACameraActor> TourCamera;
+    void TickTour();
     void TickStreet(float Delta);
     UPROPERTY(Transient) TObjectPtr<ALQOldStreet> Street;
     int32 Zone=0;

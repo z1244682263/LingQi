@@ -55,6 +55,10 @@ void ALQGameMode::BeginDuel(ALQHero* Hero, ELQEnemyStyle Type)
 void ALQGameMode::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+#if !UE_BUILD_SHIPPING
+    static const bool Tour=FParse::Param(FCommandLine::Get(),TEXT("LingQiTour"));
+    if (Street && Tour) { TickTour(); return; }
+#endif
     if (Street) { TickStreet(DeltaSeconds); return; }
     if (Duel==ELQDuel::Active)
     {
@@ -172,6 +176,7 @@ void ALQGameMode::TickStreet(float Delta)
     auto* Controller=Cast<ALQPlayerController>(GetWorld()->GetFirstPlayerController());
     auto* Hero=Controller?Controller->MainHero():nullptr;
     if (!Hero || bComplete) { return; }
+    Street->SetGateOpening(FMath::SmoothStep(232.,742.,Hero->GetActorLocation().X));
     if (bTrial) { TickTrial(Hero,Delta); return; }
     if (Zone>=3) { return; }
     const double Height=Zone==2?Top:0;

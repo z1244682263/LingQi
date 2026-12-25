@@ -55,6 +55,9 @@ void ALQTrainingHUD::Diamond(float X,float Y,float Radius,FLinearColor Tint)
 void ALQTrainingHUD::DrawHUD()
 {
     Super::DrawHUD();
+#if !UE_BUILD_SHIPPING
+    if (FParse::Param(FCommandLine::Get(),TEXT("LingQiTour"))) { return; }
+#endif
     if (!Canvas || !PlayerOwner || !GEngine) { return; }
     auto* PC=Cast<ALQPlayerController>(PlayerOwner);
     auto* Hero=PC?PC->MainHero():nullptr;

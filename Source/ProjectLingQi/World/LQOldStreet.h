@@ -25,6 +25,7 @@ class PROJECTLINGQI_API ALQOldStreet : public AActor
 public:
     ALQOldStreet();
     bool Build();
+    void SetGateOpening(float Amount);
     void SetProgress(int Cleared);
     void ShutBehind(int Zone);
 private:
@@ -35,8 +36,19 @@ private:
     UPROPERTY() TObjectPtr<UMaterialInterface> Stone;
     UPROPERTY() TObjectPtr<UMaterialInterface> Sky;
     UPROPERTY() TObjectPtr<UMaterialInterface> Bark;
+    UPROPERTY() TObjectPtr<UMaterialInterface> Asphalt;
+    UPROPERTY() TObjectPtr<UMaterialInterface> Curtain;
+    UPROPERTY() TObjectPtr<UMaterialInterface> Plaster;
+    UPROPERTY(Transient) TObjectPtr<class UMaterialInstanceDynamic> GateVeil;
+    float LastOpening=-1.f;
+    FBatch* Facade(uint32 Hex);
+    void Scenery(class UProceduralMeshComponent* Part);
+    void TextSign(FBatch* Ink,FVector Origin,const FString& Caption,double Height,bool Vertical=false);
+    void Hillside();
+    void LaneDetails();
     UPROPERTY(Transient) TArray<TObjectPtr<UInstancedStaticMeshComponent>> Batches;
     UPROPERTY(Transient) TArray<TObjectPtr<UInstancedStaticMeshComponent>> Wards;
+    UPROPERTY(Transient) TArray<TObjectPtr<UInstancedStaticMeshComponent>> WardEdges;
     UPROPERTY(Transient) TObjectPtr<UInstancedStaticMeshComponent> Rear;
     UPROPERTY(Transient) TObjectPtr<UInstancedStaticMeshComponent> SealTrace;
     FRandomStream Dice{1776};
