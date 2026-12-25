@@ -1,5 +1,9 @@
 # 验收报告 · 2026-12-24
 
+## 2026-12-25 · 0.7.0 第一关地图
+
+UE 5.7.4，Win64 Development，提交 3446037。Tools/LingQi.ps1 Build 与 Package，批次 20261225-105555-783。首轮修复 C4800 及统一构建的 C4459 后编译成功。编辑器与打包程序各通过 Smoke、Combat、Duel、Level、Guardian、Bond、Trial、Menu。python Tools/MakePlayable.py 20261225-105555-783 生成 41 文件 ZIP，CRC 通过。重新解压，1280×720 离屏 -LingQiLevel -LingQiCapture 通过，日志 QC-20261225-110046-Level.log。-LingQiTour -UseFixedTimeStep -FPS=30 从引擎录制 630 帧，1600×900，21 秒，无声音，日志 QC-20261225-105625-Tour.log。取景模式隐藏角色与战斗封锁，和实际通关分开测试。未进行普通窗口长期帧率测试。
+
 ## 0.6.1 · 人灵换控、阎烈试炼、菜单存档
 
 使用 UE 5.7.4、VS 2022、Win64 Development。阶段 5 代码 b94ef06，阶段 6 代码 2fb02e1，菜单与轮换存档 3047108。阶段 6 中间批次 20261224-202022-981 通过编辑器和打包版各 7 组。最终批次 20261224-202836-642 两端各 8 组全部通过。

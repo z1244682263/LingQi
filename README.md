@@ -2,9 +2,9 @@
 
 原创 Windows 单机第三人称动作 RPG。当前版本以第一关「幽灯旧巷」开场。完整需求见 [项目原文](PROJECT_BRIEF.md)，本轮结果见 [进度](PROGRESS.md) 和 [测试报告](TEST_REPORT.md)。
 
-## 直接试玩 0.6.1
+## 直接试玩 0.7.0
 
-在当前电脑双击 [PlayLingQi.cmd](PlayLingQi.cmd) 以 1280 × 720 启动。也可直接打开 [ProjectLingQi.exe](Packaging/20261224-202836-642/Windows/ProjectLingQi.exe)。如用压缩包，请将 LingQi-0.6.1-Win64.zip 完整解压后双击 PlayWindowed.cmd，保留同目录下的 Engine 和 ProjectLingQi 文件夹。
+在当前电脑双击 [PlayLingQi.cmd](PlayLingQi.cmd) 以 1280 × 720 启动。也可直接打开 [ProjectLingQi.exe](Packaging/20261225-105555-783/Windows/ProjectLingQi.exe)。如用压缩包，请将 LingQi-0.7.0-Win64.zip 完整解压后双击 PlayWindowed.cmd，保留同目录下的 Engine 和 ProjectLingQi 文件夹。
 
 标题页按回车开始。Q 召唤、Z 换控、R 合击、X 融合。Esc 暂停和手动存档，Tab 查看羁绊。未召唤时 E 可单独召出灵戟。穿过幽灯门，击败两名亡灵，登上石阶迎战缚虺将军，进入古槐下的金色阵纹按 F。封印后按 T 挑战阎烈，胜利按 F 签约镇岳。详见 [试玩说明](Docs/PlayGuide.md)。带参数 `-LingQiTraining` 启动可回到旧试剑庭。原 0.3.0 试剑庭和 0.3.1 单人版已保留。
 

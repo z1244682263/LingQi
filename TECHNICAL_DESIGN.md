@@ -1,5 +1,9 @@
 # 技术设计与接入点
 
+## 0.7.0 场景
+
+ALQOldStreet 使用实例网格与程序网格构建主路线。LQGameMode 按主角位置驱动水幕开口，保留碰撞和检查点。UE Python 命令使用 -run=pythonscript -EnablePlugins=PythonScriptPlugin -script=项目绝对路径/Tools/QuarterMaterials.py 创建缺失材质。开发版 -LingQiTour -LingQiStills 采集七个机位。
+
 ## 0.6.1 · 换控、试炼与读档
 
 - 主角持有一个 ALQGuardian Pawn。两名守护灵共用表现和行动组件，独立记录生命和羁绊，切灵共享指令冷却。ALQPlayerController::MainHero 在任一控制状态均返回主角。HandOver 保留朝向及锁定并通过 Possess 和 0.52 秒视角混合切换。AI 在角色未被玩家控制时继续用 CharacterMovement。战斗结束、收回、耗尽、融合均回收控制器。
