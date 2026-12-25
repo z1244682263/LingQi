@@ -44,6 +44,7 @@ void ALQGameMode::TickTour()
         if (FilmTime<0)
         {
             auto* Move=CastChecked<ACharacter>(PC->GetPawn())->GetCharacterMovement();
+            Move->BrakingDecelerationFlying=2200.f;
             if (PC->WasInputKeyJustPressed(EKeys::F)) { Move->SetMovementMode(Move->IsFlying()?MOVE_Walking:MOVE_Flying); }
             const FVector Eye=PC->GetPawn()->GetActorLocation()+FVector(0,0,72);
             TourCamera->SetActorLocationAndRotation(Eye,PC->GetControlRotation());

@@ -6,7 +6,7 @@ public class ProjectLingQi : ModuleRules
     {
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
         PrivateIncludePaths.Add(ModuleDirectory);
-        PrivateDependencyModuleNames.Add("ProceduralMeshComponent");
+        PrivateDependencyModuleNames.AddRange(new[] { "ProceduralMeshComponent", "Niagara" });
         PublicDependencyModuleNames.AddRange(new[]
         {
             "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput"

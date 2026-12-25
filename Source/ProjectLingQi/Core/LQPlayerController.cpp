@@ -15,6 +15,7 @@
 #include "InputAction.h"
 #include "InputActionValue.h"
 #include "InputCoreTypes.h"
+#include "InputKeyEventArgs.h"
 #include "InputMappingContext.h"
 #include "InputModifiers.h"
 #include "Misc/CommandLine.h"
@@ -260,6 +261,34 @@ void ALQPlayerController::ProcessPlayerInput(const float DeltaTime, const bool b
     if (Smoke.UsingBindings())
     {
         Smoke.Inject(*this, {ForwardKey, BackKey, LeftKey, RightKey, RunKey, JumpKey, DodgeKey});
+    }
+    if (FParse::Param(FCommandLine::Get(),TEXT("CheckExplore")) && IsLocalController() && GetPawn())
+    {
+        static int Count=0;
+        static bool Passed=true;
+        ++Count;
+        auto Key=[&](FKey K,int First,int Last)
+        {
+            if (Count!=First && Count!=Last) { return; }
+            InputKey(FInputKeyEventArgs::CreateSimulated(K,Count==First?IE_Pressed:IE_Released,Count==First?1.f:0.f));
+        };
+        Key(EKeys::W,8,75); Key(EKeys::LeftShift,13,70);
+        Key(EKeys::SpaceBar,17,20); Key(EKeys::F,44,46); Key(EKeys::SpaceBar,49,67);
+        Key(EKeys::C,81,83); Key(EKeys::Escape,98,100);
+        if(Count==22 || Count==71 || Count==89 || Count==108)
+        {
+            const FVector P=GetPawn()->GetActorLocation();
+            const FVector Eye=GetViewTarget()->GetActorLocation();
+            const bool Good=Count==22?P.Z>129:Count==71?P.X>1000 && P.Z>215:
+                Count==89?Eye.Z>608 && Eye.X<410:FVector::Dist(Eye,P)<110;
+            Passed&=Good;
+            UE_LOG(LogTemp,Display,TEXT("LQ_EXPLORE frame=%d pawn=%s camera=%s ok=%d"),Count,*P.ToString(),*Eye.ToString(),Good);
+            if(Count==108)
+            {
+                UE_LOG(LogTemp,Display,TEXT("LQ_EXPLORE %s"),Passed?TEXT("PASS"):TEXT("FAIL"));
+                FPlatformMisc::RequestExitWithStatus(false,Passed?0:1,TEXT("Explore check"));
+            }
+        }
     }
     Super::ProcessPlayerInput(DeltaTime, bGamePaused);
 }

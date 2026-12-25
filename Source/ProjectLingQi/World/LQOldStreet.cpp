@@ -1,10 +1,14 @@
 #include "World/LQOldStreet.h"
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
 #include "Characters/CostumeMesh.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Camera/PlayerCameraManager.h"
+#include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -13,7 +17,8 @@ using namespace LQDistrict;
 
 ALQOldStreet::ALQOldStreet()
 {
-    PrimaryActorTick.bCanEverTick=false;
+    PrimaryActorTick.bCanEverTick=true;
+    PrimaryActorTick.TickGroup=TG_PostUpdateWork;
     SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("OldStreet")));
     GetRootComponent()->SetMobility(EComponentMobility::Static);
     static ConstructorHelpers::FObjectFinder<UStaticMesh> A(TEXT("/Engine/BasicShapes/Cube.Cube"));
@@ -29,6 +34,8 @@ ALQOldStreet::ALQOldStreet()
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> W(TEXT("/Game/RakshasaStreet/Materials/M_Weather.M_Weather"));
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> T(TEXT("/Game/RakshasaStreet/Materials/M_Furrow.M_Furrow"));
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> L(TEXT("/Game/RakshasaStreet/Materials/M_Elm.M_Elm"));
+    static ConstructorHelpers::FObjectFinder<UNiagaraSystem> MistFX(TEXT("/Game/RakshasaStreet/FX/NS_Motes.NS_Motes"));
+    Motes=MistFX.Object;
     Weather=W.Object; Furrow=T.Object; Grain=L.Object;
     Cube=A.Object; Ball=B.Object; Cylinder=C.Object; Stone=D.Object; Sky=E.Object; Bark=F.Object;
     auto Sun=CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Moon"));
@@ -108,6 +115,17 @@ void ALQOldStreet::Lantern(V Point,double Scale,bool bLit)
     if(bLit) { LightAt(Point+V(0,0,-15),FLinearColor(1,.225f,.05f),2650*Scale,520*Scale); }
 }
 
+void ALQOldStreet::Tick(float Delta)
+{
+    Super::Tick(Delta);
+    if (!GetWorld()->GetMapName().EndsWith(TEXT("MainWorld"))) { SetActorTickEnabled(false); return; }
+    const auto* PC=GetWorld()->GetFirstPlayerController();
+    if (PC && PC->PlayerCameraManager)
+    {
+        SetGateOpening(FMath::SmoothStep(650.,829.,PC->PlayerCameraManager->GetCameraLocation().X));
+    }
+}
+
 void ALQOldStreet::PostRegisterAllComponents()
 {
     Super::PostRegisterAllComponents();
@@ -131,6 +149,22 @@ bool ALQOldStreet::Build()
     Dome->SetCastShadow(false);
     Box(Dome,{8600,0,0},{155000,155000,155000});
     Road(); Buildings(); LaneDetails(); Gate(); Hillside(); Summit(); BuildTree(); Skyline();
+    if (Motes && FApp::CanEverRender())
+    {
+        for (double S:{-1.,1.})
+        {
+            for(const V Site:{V(777,S*339,6),V(16405,-495+S*411,1610)})
+            {
+                auto* Spray=NewObject<UNiagaraComponent>(this,NAME_None,RF_Transient);
+                Spray->SetAsset(Motes);
+                Spray->SetupAttachment(GetRootComponent());
+                Spray->SetRelativeLocation(Site);
+                Spray->SetRelativeScale3D(V(.16,.23,.3));
+                Spray->RegisterComponent();
+                Spray->Activate(true);
+            }
+        }
+    }
     for(int N=0;N<3;++N)
     {
         const double Z=N==2?Top:0;

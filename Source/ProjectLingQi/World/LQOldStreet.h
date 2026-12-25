@@ -24,6 +24,7 @@ class PROJECTLINGQI_API ALQOldStreet : public AActor
     GENERATED_BODY()
 public:
     ALQOldStreet();
+    virtual void Tick(float Delta) override;
     virtual void PostRegisterAllComponents() override;
     bool Build();
     void SetGateOpening(float Amount);
@@ -65,6 +66,7 @@ private:
     UPROPERTY() TObjectPtr<UMaterialInterface> Weather;
     void Relief(int Start,FVector Pivot,double Size,FBatch* Palette);
     void Vows(FVector Base);
+    UPROPERTY() TObjectPtr<class UNiagaraSystem> Motes;
     void Gate();
     void Summit();
     void BuildTree();

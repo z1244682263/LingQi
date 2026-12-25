@@ -46,6 +46,16 @@ void ALQOldStreet::Gate()
                     for(int K=-1;K<=1;++K) { Box(Stud,{792,Y+D*(Width*.5-15),Z+K*30},{12,15,15}); }
                 }
             }
+            for(int Level=0;Level<5;++Level)
+            {
+                const double Z=140.+Level*(H-180.)/5.;
+                Box(Band,{804,Y,Z},{10,Width-5,5});
+                Box(Batches[Iron],{805,Y,Z-5},{7,Width-6,4});
+                for(double D:{-1.,1.})
+                {
+                    Box(Stud,{797,Y+D*(Width*.5-12),Z+10},{8,10,11});
+                }
+            }
             Box(Batches[Slate],{884,Y,56},{207,Width+38,110});
             Box(Band,{884,Y,119},{210,Width+42,13});
             for(int J=0;J<4;++J)
@@ -118,6 +128,20 @@ void ALQOldStreet::Gate()
             M.Curve(Edge,Cap+V(0,0,9),Cap+V(0,S*49,98),Cap+V(0,-S*7,93),Cap+V(0,-S*32,65),12,.18);
         }
     };
+    for(double D:{-1.,1.})
+    {
+        for(int I=0;I<3;++I)
+        {
+            const V P(775-I*28.,D*421,728+I*26.);
+            Box(Batches[Oak],P,{110,117.+I*58,21});
+            for(double S:{-1.,1.})
+            {
+                const V End=P+V(-36,S*(61.+I*28),12);
+                Beam(Batches[Iron],P-V(0,0,38),End,18,20);
+                Box(Band,End,{28,17,17});
+            }
+        }
+    }
     Roof(0,537,805,216,90,24);
     for(double S:{-1.,1.}) { Roof(S*664,219,507,157,52,10); }
     auto* Part=NewObject<UProceduralMeshComponent>(this);

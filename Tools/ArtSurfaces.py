@@ -36,4 +36,3 @@ for name in ['M_Furrow','M_Weather','M_Elm']:
  """,{'Loc':pos}),P.MP_NORMAL)
  prop(custom(605,'return Dye.rgb*Glow;',{'Dye':dye,'Glow':glow}),P.MP_EMISSIVE_COLOR)
  save()
-

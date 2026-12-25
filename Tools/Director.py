@@ -69,4 +69,3 @@ cut.set_range(0,len(frames))
 cut.set_camera_binding_id(seq.get_binding_id(cam))
 lib.save_loaded_asset(seq,False)
 u.log('LQ_SEQUENCE 1872')
-
