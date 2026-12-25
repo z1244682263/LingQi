@@ -133,4 +133,6 @@ for arm in arms:
    grow(V(arm[i]),d.normalized()*r(261,538),68-10*i,4)
 layer('02 | Winter tracery')
 save('Sophora')
+exec((root/'Tools/Courtyard.py').read_text(encoding='utf8'))
+bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(src/'Heritage.blend'),compress=True)

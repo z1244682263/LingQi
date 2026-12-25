@@ -153,7 +153,7 @@ bool ALQOldStreet::Build()
     {
         for (double S:{-1.,1.})
         {
-            for(const V Site:{V(777,S*339,6),V(16405,-495+S*411,1610)})
+            for(const V Site:{V(777,S*339,-33),V(16405,-495+S*411,1572)})
             {
                 auto* Spray=NewObject<UNiagaraComponent>(this,NAME_None,RF_Transient);
                 Spray->SetAsset(Motes);

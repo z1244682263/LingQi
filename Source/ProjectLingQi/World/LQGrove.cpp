@@ -96,6 +96,7 @@ void ALQOldStreet::BuildTree()
             return Base+V(28,-74,Z*1180-59)+Radial(A)*(222+16*Sin(3*A+Z*12));
         },102,6);
     }
+    Heritage(TEXT("Garden"),V::ZeroVector,Furrow);
     Vows(Base);
     auto* Part=NewObject<UProceduralMeshComponent>(this);
     Scenery(Part);
