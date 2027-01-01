@@ -25,7 +25,7 @@ ALQOldStreet::ALQOldStreet()
     static ConstructorHelpers::FObjectFinder<UStaticMesh> B(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> C(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> D(TEXT("/Game/LingQi/Materials/M_OldStreet.M_OldStreet"));
-    static ConstructorHelpers::FObjectFinder<UMaterialInterface> E(TEXT("/Game/RakshasaStreet/Materials/M_Vesper.M_Vesper"));
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> E(TEXT("/Game/RakshasaStreet/Materials/M_Horizon.M_Horizon"));
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> F(TEXT("/Game/LingQi/Materials/M_Warden.M_Warden"));
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> G(TEXT("/Game/RakshasaStreet/Materials/M_Silt.M_Silt"));
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> H(TEXT("/Game/RakshasaStreet/Materials/M_Veil.M_Veil"));
@@ -296,7 +296,7 @@ void ALQOldStreet::Road()
             const double S=J%2?1:-1;
             const V End=P+V(Chip.FRandRange(-25,30),S*Chip.FRandRange(10,56),0);
             Beam(Cracks,P,End,Chip.FRandRange(.5,3.),.52);
-            Box(Scar,End,{Chip.FRandRange(2,10),Chip.FRandRange(2,9),Chip.FRandRange(.7,3)},FRotator(9,J*51,12));
+            Box(Scar,End,{Chip.FRandRange(1,6),Chip.FRandRange(1,4),Chip.FRandRange(.5,2)},FRotator(9,J*51,12));
         }
         if(I>30 && I<54 && I%4!=0) { Beam(Ember,A+V(0,0,.86),B+V(0,0,.86),2.1,1); }
         if(I%3==1)
@@ -305,7 +305,13 @@ void ALQOldStreet::Road()
             for(int K=0;K<4;++K)
             {
                 V C=Split+V(R.FRandRange(-42,79),((I%2)?1:-1)*R.FRandRange(35,131),0);
-                Beam(Cracks,Split,C,12-K*3,.9);
+                V Last=Split;
+                for(int L=1;L<=7;++L)
+                {
+                    const V Next=L==7?C:FMath::Lerp(Split,C,L/7.)+V(Chip.FRandRange(-9,9),Chip.FRandRange(-6,6),0);
+                    Beam(Cracks,Last,Next,(6.-K*1.46)*Chip.FRandRange(.5,1.45),.9);
+                    Last=Next;
+                }
                 if (K==1) { Beam(Cracks,C,C+V(76,-39,0),3,.7); }
                 Split=C;
             }

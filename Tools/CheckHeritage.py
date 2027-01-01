@@ -3,7 +3,7 @@ from pathlib import Path
 import subprocess as sp,os,sys
 from PIL import Image,ImageStat,ImageChops
 ff=os.environ.get('FFMPEG',r'E:\codex\2026-11-15\new-chat\work\video_lib\imageio_ffmpeg\binaries\ffmpeg-win-x86_64-v9.0.2.exe')
-dest=Path('ArtReview')/'20261225-121916'
+dest=Path('ArtReview')/(sys.argv[2] if len(sys.argv)>2 else '20261225-121916')
 for kind,shape in [('4K','3840x2160'),('Preview','960x540')]:
  f=Path('..')/(sys.argv[1]+'-'+kind+'.mp4')
  meta=sp.run([ff,'-hide_banner','-i',f],capture_output=True).stderr.decode(errors='replace')

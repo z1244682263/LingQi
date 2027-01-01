@@ -16,4 +16,7 @@ s=s.replace('return dye*tone*(1.-.71*puddle);',"""float2 slab=p/float2(83,54);
     float soil=top*(1.-smoothstep(330.,774.,length(Loc.xy-float2(16791,-531))+stain*250.));
     float3 tint=lerp(dye,float3(.059,.039,.034),soil);
     return tint*(tone*.72+stain*.51)*(.87-.49*puddle)*(1.-top*.49*seam+top*(fn.val(floor(slab))-.5)*.33);""")
+s=s.replace('M_Vesper','M_Horizon').replace('max(0.,d.z)+.185','max(-.13,d.z)+.185')
+s=s.replace('return color*float3','float3 zenith=color*float3')
+s=s.replace('float3(.018,.012,.045);','float3(.018,.012,.045); return lerp(float3(.042,.066,.163),zenith,smoothstep(-.092,.078,d.z));')
 exec(s)

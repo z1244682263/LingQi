@@ -1,3 +1,9 @@
+## 街巷与山顶 · 2027-01-01
+
+Passage.py 读取 Sophora 树体截面，生成绳索和场景细节。ExportHeritage.py 按图层编号识别两个 Blender 文件。
+
+[检查记录](ArtReview/Passage.md)
+
 ## Blender 联合制作 · 2026-12-25
 
 Heritage.cpp 从 UFS 读取两组厘米坐标网格，数据含坐标、法线、线性顶点色和反绕序索引。UE 程序网格保留游戏简化碰撞。

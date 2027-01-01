@@ -53,6 +53,17 @@ void ALQOldStreet::Buildings()
                     for(int N=0;N<27;++N) { Box(Batches[NightInk],{X-352+N*27,Y-S*163,H0+56},{5,5,105}); }
                 }
             }
+            if(I>1 && (I+int(S))%3==0)
+            {
+                const double Offset=S<0?148.:-175.;
+                Box(Batches[Iron],{X+Offset,Y-S*190,246},{109,23,10});
+                for(double End:{-48.,48.})
+                {
+                    Beam(Batches[Iron],{X+Offset+End,Y-S*190,247},{X+Offset+End,Y-S*122,287},4);
+                }
+                Box(Amber,{X+Offset,Y-S*190,239},{97,7,4});
+                LightAt({X+Offset,Y-S*241,194},FLinearColor(1,.46,.16),2650,468);
+            }
             Box(Batches[NightInk],{X,Y-S*43,190},{746,40,362});
             for(int N=0;N<2;++N)
             {
@@ -131,7 +142,7 @@ void ALQOldStreet::Buildings()
             Beam(Batches[Iron],Q+V(0,0,447),Q+V(0,-S*131,492),11);
             Box(Batches[NightInk],Q+V(0,-S*137,484),{40,95,21});
             Box(White,Q+V(0,-S*137,472),{36,79,6});
-            LightAt(Q+V(0,-S*160,431),FLinearColor(.088f,.9f,.81f),9700,940);
+            LightAt(Q+V(0,-S*160,431),FLinearColor(.12f,.83f,.81f),12200,1080);
             if (I%2==0) { Box(Batches[Bronze],Q+V(0,0,68),{29,28,114}); }
         }
     }

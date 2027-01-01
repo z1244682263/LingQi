@@ -35,6 +35,11 @@ for j in range(7):
   for i in (-1,1):
    curve([knot,knot+V((-17,i*25,-8)),knot+V((-22,i*39,19)),knot+V((-12,i*14,15)),knot],[4]*5,8,6,0xc33223)
    curve([knot,knot+V((-18,i*22,-53)),knot+V((-11,i*32,-91)),knot+V((-22,i*42,-134))],[5,4,4,2],8,6,0xb62721)
+   tip=knot+V((-22,i*42,-134))
+   rod(tip+Z*6,tip-Z*3,6,0xc69550)
+   for j in range(13):
+    d=R(j*2.4)
+    curve([tip+d*2,tip+d*5-Z*14,tip+d*7-Z*(30+4*sin(j))],[1.5,1.2,.6],5,3,0xa72019)
 layer('07 | Tensioned braid and knot')
 metal=0x55504b
 for side in (-1,1):
@@ -84,7 +89,7 @@ layer('09 | Parked cycles')
 # Sloping roofs, screened belfry and lantern spire
 for cx,cy,floor,count,w in [(20200,-2840,1750,5,536),(20850,3190,1570,3,615),(19200,-1100,1050,2,438)]:
  def C(x,y,z):return V((cx+x,cy+y,z))
- rod(C(0,0,-900),C(0,0,floor),w*.72,0x202537)
+ rod(C(0,0,-3300),C(0,0,floor),w*.72,0x202537)
  for i in range(count):
   h=floor+i*355
   span=w-i*45
@@ -92,12 +97,21 @@ for cx,cy,floor,count,w in [(20200,-2840,1750,5,536),(20850,3190,1570,3,615),(19
    def roof(u,t):
     return C(0,0,h+312+110*t**2+87*u**4*(1-t))+ (R(a)+R(a+pi/2)*u)*span*(1-t*.81)
    strip([[roof(j/16,t/7) for j in range(-16,17)] for t in range(8)],0x23283c)
+   def wall(u,z,depth):return C(0,0,h+z)+(R(a)+R(a+pi/2)*u)*span*depth
+   for level in (105,145):
+    rod(wall(-1,level,.74),wall(1,level,.74),7,0x80564a)
+   for j in range(-9,10):
+    rod(wall(j/9,88,.74),wall(j/9,155,.74),5,0x714333)
+   for j in range(-6,7):
+    rod(wall(j/6,252,.56),wall(j/6,314,.87),9,0x67402f)
    for j in range(-6,7):
     p=C(0,0,h)+(R(a)+R(a+pi/2)*(j/6))*span*.59
     rod(p,p+Z*325,13,0x492d2b)
    tube([roof(j/16,0) for j in range(-16,17)],[19]*33,9,0x45516a)
   rod(C(0,0,h),C(0,0,h+346),span*.53,0x49323e)
  tube([C(0,0,h+390),C(0,0,h+538),C(0,0,h+772)],[96,29,2],14,0x68543d)
+ for z in range(480,710,44):
+  rod(C(0,0,h+z),C(0,0,h+z+11),67-(z-480)*.18,0x836243)
 layer('10 | Distant ridge temples')
 save('Passage')
 for a in bpy.context.screen.areas:
