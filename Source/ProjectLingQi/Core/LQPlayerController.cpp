@@ -155,7 +155,8 @@ void ALQPlayerController::OnLook(const FInputActionValue& Input)
     if (const auto* Hero = MainHero(); Hero && Hero->FocusTarget()) { return; }
     const FVector2D Mouse = Input.Get<FVector2D>();
     AddYawInput(Mouse.X * LookSensitivity);
-    AddPitchInput((bInvertPitch?Mouse.Y:-Mouse.Y) * LookSensitivity);
+    // FSceneViewport already converts upward cursor movement to positive MouseY.
+    AddPitchInput((bInvertPitch ? -Mouse.Y : Mouse.Y) * LookSensitivity);
 }
 
 void ALQPlayerController::UpdateAim(ALQHero& Hero, float Delta)
@@ -272,6 +273,23 @@ void ALQPlayerController::ProcessPlayerInput(const float DeltaTime, const bool b
             if (Count!=First && Count!=Last) { return; }
             InputKey(FInputKeyEventArgs::CreateSimulated(K,Count==First?IE_Pressed:IE_Released,Count==First?1.f:0.f));
         };
+        static double LastPitch=0;
+        if (Count==4 || Count==8 || Count==12 || Count==16 || Count==20)
+        {
+            const double Pitch=GetViewTarget()->GetActorRotation().Pitch;
+            if (Count!=4)
+            {
+                const double Change=FMath::UnwindDegrees(Pitch-LastPitch);
+                Passed&=(Count==8 || Count==20) ? Change>.01 : Change<-.01;
+                UE_LOG(LogTemp,Display,TEXT("LQ_EXPLORE invert=%d deltaPitch=%.3f"),bInvertPitch,Change);
+            }
+            LastPitch=Pitch;
+            bInvertPitch=Count==12 || Count==16;
+            if (Count<20)
+            {
+                InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::MouseY,IE_Axis,Count==4 || Count==12?40.f:-40.f,1));
+            }
+        }
         Key(EKeys::W,8,75); Key(EKeys::LeftShift,13,70);
         Key(EKeys::SpaceBar,17,20); Key(EKeys::F,44,46); Key(EKeys::SpaceBar,49,67);
         Key(EKeys::C,81,83); Key(EKeys::Escape,98,100);

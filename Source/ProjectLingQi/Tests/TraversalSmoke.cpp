@@ -32,6 +32,10 @@ void FLQTraversalSmoke::Inject(APlayerController& Controller, const FKeysToTest&
     Hold(Keys.Jump, 195, 197);
     Hold(Keys.Right, 270, 271);
     Hold(Keys.Dodge, 270, 273);
+    if (InputFrame == 345)
+    {
+        Controller.InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::MouseY, IE_Axis, -40.f, 1));
+    }
     if (InputFrame == 330)
     {
         Controller.InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::MouseX, IE_Axis, 100.f, 1));
@@ -212,7 +216,14 @@ void FLQTraversalSmoke::Advance(float Delta, APlayerController& Controller, ALQH
         {
             const FRotator Change = (Controller.GetControlRotation() - ViewBefore).GetNormalized();
             UE_LOG(LogTemp, Display, TEXT("LQ_INPUT mouse yaw=%.3f pitch=%.3f"), Change.Yaw, Change.Pitch);
-            return Finish(Change.Yaw > 0.01 && FMath::Abs(Change.Pitch) > 0.01,
+            if (Change.Yaw<=.01 || Change.Pitch<=.01) { return Finish(false,TEXT("Mouse right/up direction")); }
+            ViewBefore=Controller.GetControlRotation();
+        }
+        if (InputFrame == 355)
+        {
+            const FRotator Change=(Controller.GetControlRotation()-ViewBefore).GetNormalized();
+            UE_LOG(LogTemp, Display, TEXT("LQ_INPUT mouse down pitch=%.3f"), Change.Pitch);
+            return Finish(Change.Pitch < -.01,
                 TEXT("Traversal, collision, Enhanced Input movement and camera"));
         }
         break;

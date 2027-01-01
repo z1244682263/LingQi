@@ -34,8 +34,6 @@ ALQOldStreet::ALQOldStreet()
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> W(TEXT("/Game/RakshasaStreet/Materials/M_Weather.M_Weather"));
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> T(TEXT("/Game/RakshasaStreet/Materials/M_Furrow.M_Furrow"));
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> L(TEXT("/Game/RakshasaStreet/Materials/M_Elm.M_Elm"));
-    static ConstructorHelpers::FObjectFinder<UNiagaraSystem> MistFX(TEXT("/Game/RakshasaStreet/FX/NS_Motes.NS_Motes"));
-    Motes=MistFX.Object;
     Weather=W.Object; Furrow=T.Object; Grain=L.Object;
     Cube=A.Object; Ball=B.Object; Cylinder=C.Object; Stone=D.Object; Sky=E.Object; Bark=F.Object;
     auto Sun=CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("Moon"));
@@ -149,6 +147,12 @@ bool ALQOldStreet::Build()
     Dome->SetCastShadow(false);
     Box(Dome,{8600,0,0},{155000,155000,155000});
     Road(); Buildings(); LaneDetails(); Gate(); Hillside(); Summit(); BuildTree(); Skyline();
+    // Cooked stateless emitters require the Niagara template registry to be initialized.
+    // Loading from the class default constructor runs before plugin startup in standalone builds.
+    if (FApp::CanEverRender() && !Motes)
+    {
+        Motes=LoadObject<UNiagaraSystem>(nullptr,TEXT("/Game/RakshasaStreet/FX/NS_Motes.NS_Motes"));
+    }
     if (Motes && FApp::CanEverRender())
     {
         for (double S:{-1.,1.})
