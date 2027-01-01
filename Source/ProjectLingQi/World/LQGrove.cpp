@@ -87,6 +87,7 @@ void ALQOldStreet::BuildTree()
         Limb(Base+V(0,0,H),Radial(I*2.4)*R.FRandRange(408,733)+V(0,0,R.FRandRange(223,527)),R.FRandRange(76,129),5);
     }
     }
+    if (!Heritage(TEXT("Passage"),V::ZeroVector,Furrow))
     for(int I=0;I<5;++I)
     {
         M.Cord(Cord,5.3,[&](double T)
@@ -112,6 +113,19 @@ void ALQOldStreet::Skyline()
     FBatch* Dusk[]={Batch(0x192d48,.17),Batch(0x303455,.20),Batch(0x222e43,.21)};
     FBatch* Glow[]={Batch(0xffc599,1.21),Batch(0x89c6ed,1.29),Batch(0xf4e8c4,1.08),Batch(0xdab6cf,1.13)};
     for(auto* Group:Dusk) { Group->SetCastShadow(false); }
+    for (const V Site:{V(20200,-2840,1750),V(20850,3190,1570),V(19200,-1100,1050)})
+    {
+        const int Levels=Site.X==20200?5:Site.X==20850?3:2;
+        for(int N=0;N<Levels;++N)
+        {
+            const double W=(Levels==5?536:Levels==3?615:438)-45*N;
+            for(int K=-5;K<=5;++K)
+            {
+                if ((K+N)%4==0) { continue; }
+                Box(Glow[0],Site+V(-W*.575,(K+.5)*W*.59/6,355*N+199),{7,W*.049,73});
+            }
+        }
+    }
     FRandomStream R(3872);
     for(int I=-9;I<=19;++I)
     {
@@ -123,11 +137,24 @@ void ALQOldStreet::Skyline()
             const double Gap=FVector::Dist2D({X,Y,0},{16000,0,0});
             const double Width=R.RandRange(8,13)*93;
             const double Depth=R.RandRange(7,13)*102;
-            const double H=R.FRandRange(-380,1671)+FMath::Clamp((Gap-3900.)*.19,0.,3900.)+820*FMath::Sin(I*73.+J*2.7);
+            const double H=R.FRandRange(-490,1360)+FMath::Clamp((Gap-3900.)*.12,0.,3200.)+670*FMath::Sin(I*73.+J*2.7);
+            const int Form=(I*I+J*J+I+42)%7;
             auto* Mat=Dusk[R.RandRange(0,2)];
             Box(Mat,{X,Y,(H-5800)/2},{Depth,Width,H+5800});
             Box(Mat,{X+70,Y-41,H+87},{Depth*.53,Width*.61,180});
             const double Side=Y<0?1:-1;
+            if(Form==0 || Form==3)
+            {
+                for(int Tier=0;Tier<3;++Tier)
+                {
+                    Box(Mat,{X,Y,H+213+Tier*422.},{Depth*(.78-.19*Tier),Width*(.88-.17*Tier),433});
+                }
+                Box(Mat,{X,Y,H+1455},{22,22,423});
+            }
+            if(Form==2)
+            {
+                for(double S:{-1.,1.}){ Box(Mat,{X+Depth*.3*S,Y,H+367},{Depth*.3,Width*.88,758}); }
+            }
             if((I+J)%3!=0)
             {
                 Box(Mat,{X-139,Y,H+194},{Depth*.35,Width*.37,420});
@@ -146,7 +173,7 @@ void ALQOldStreet::Skyline()
             }
             for (int K=0;K<18;++K)
             {
-                const double Z=H-146-R.RandRange(0,9)*234;
+                const double Z=H-146-R.RandRange(0,9)*294;
                 const double A=R.RandRange(-2,2)*110;
                 auto* Light=Glow[R.RandRange(0,3)];
                 if (K%2) { Box(Light,{X+(X<14100?1:-1)*(Depth*.5+2),Y+A,Z},{6,69,97}); }

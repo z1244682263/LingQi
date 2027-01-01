@@ -4,7 +4,7 @@ import bpy,sys,numpy as np,struct
 from mathutils import Matrix
 target=Path(__file__).resolve().parents[1]/'Content/Heritage'
 graph=bpy.context.evaluated_depsgraph_get()
-for name,layers,origin in [('Sophora',(1,2),(16791,-531,1600)),('Garden',(3,4,5,6),(0,0,0))]:
+for name,layers,origin in ([('Passage',(7,8,9,10),(0,0,0))] if any(ob.name.startswith('07 |') for ob in bpy.context.scene.objects) else [('Sophora',(1,2),(16791,-531,1600)),('Garden',(3,4,5,6),(0,0,0))]):
  data=[];indices=[];offset=0
  for layer in layers:
   objs=[ob for ob in bpy.context.scene.objects if ob.type=='MESH' and ob.name.startswith('%02d |'%layer)]
