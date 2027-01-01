@@ -178,7 +178,7 @@ void ALQTrainingHUD::DrawHUD()
     {
         const auto* Foe=Enemy->Stats();
         DrawRect(Ink,W*.5f-171*S,30*S,342*S,47*S);
-        Label(Enemy->Title(),W*.5f-156*S,48*S,1.15f,Parchment);
+        Label(bStory && Mode->Stage()==2?TEXT("BOSS  缚虺将军"):Enemy->Title(),W*.5f-156*S,48*S,1.15f,Parchment);
         if (Enemy->Style()==ELQEnemyStyle::Armored || Enemy->Style()==ELQEnemyStyle::Serpent)
         {
             Label(Foe->ArmorLeft()>0 ? FString::Printf(TEXT("护甲  %d"),Foe->ArmorLeft()) : FString(TEXT("破甲")),
@@ -295,11 +295,54 @@ void ALQTrainingHUD::DrawHUD()
     {
         const int32 Stage=Mode->Stage();
         const bool bNear=Mode->CanSeal(Hero);
-        const double X=Stage==3?LQStreet::Shrine:LQStreet::Trigger[Stage];
-        const double Dist=FVector::Dist2D(Site,FVector(X,0,0))*.01;
-        FString Task=Stage==0?TEXT("穿过幽灯门"):Stage==1?TEXT("沿地裂深入长街"):
-            Stage==2?TEXT("登上石阶，前往封槐台"):TEXT("进入古槐下的金色阵纹");
-        if (Enemy) { Task=Stage==0?TEXT("击败执刃亡灵"):Stage==1?TEXT("躲开飞弹，近身击败术士"):TEXT("重击破甲，击败缚虺将军"); }
+        using namespace LQStreet;
+        double GoalX=Stage==3?Shrine:Trigger[Stage];
+        FString Task;
+        if (Stage==0 && Site.X<GateX) { GoalX=GateX; Task=TEXT("穿过镇魂街大门"); }
+        else if (Stage==0) { Task=TEXT("进入长街，调查亡灵踪迹"); }
+        else if (Stage==1) { Task=TEXT("沿地裂前行，清除亡灵"); }
+        else if (Stage==2 && Site.X<StairX) { GoalX=StairX; Task=TEXT("前往石阶入口"); }
+        else if (Stage==2 && Site.X<Landing) { GoalX=Landing; Task=TEXT("登上石阶"); }
+        else if (Stage==2) { Task=TEXT("靠近灵槐树"); }
+        else { Task=TEXT("进入灵槐树下的金色阵纹"); }
+        const FVector Goal(GoalX,0,GoalX>=Landing?Top:0);
+        const double Dist=FVector::Dist2D(Site,Goal)*.01;
+        if (Enemy)
+        {
+            Task=Stage==2?TEXT("重击破甲，击败缚虺将军"):
+                Mode->SecondOpponent()?TEXT("击败亡灵小队，注意飞弹"):
+                Enemy->Style()==ELQEnemyStyle::Ranged?TEXT("躲开飞弹，近身击败术士"):TEXT("击败执刃亡灵");
+        }
+        if (!Enemy && !bNear && !Mode->Finished() && !Mode->Trial())
+        {
+            FVector2D Pixel;
+            const bool Visible=PC->ProjectWorldLocationToScreen(Goal+FVector(0,0,180),Pixel);
+            const double Side=FVector::DotProduct(Goal-Site,FRotationMatrix(PC->GetControlRotation()).GetUnitAxis(EAxis::Y));
+            const bool Edge=!Visible || Pixel.X<70*S || Pixel.X>W-70*S;
+            const float PX=Edge?(Side<0?65*S:W-65*S):float(Pixel.X);
+            const float PY=Edge?H*.46f:FMath::Clamp(float(Pixel.Y),H*.25f,H*.34f);
+            DrawRect(Ink,PX-38*S,PY-43*S,76*S,23*S);
+            Label(FString::Printf(TEXT("%.0f 米"),Dist),PX,PY-32*S,.94f,Gilt,.5f);
+            Diamond(PX,PY,13*S,Ink);
+            Diamond(PX,PY,11*S,Gilt);
+            Diamond(PX,PY,4*S,Gilt);
+            const FVector2D Dir=Edge?FVector2D(Side<0?-1:1,0):FVector2D(0,1);
+            for(int K:{-1,1})
+            {
+                const FVector2D A=FVector2D(PX,PY)+Dir*23*S;
+                const FVector2D B=A-Dir*8*S+FVector2D(-Dir.Y,Dir.X)*K*9*S;
+                DrawLine(A.X,A.Y,B.X,B.Y,Gilt,2*S);
+            }
+        }
+        if (auto* Other=Mode->SecondOpponent())
+        {
+            FVector2D At;
+            if(PC->ProjectWorldLocationToScreen(Other->GetActorLocation()+FVector(0,0,131),At))
+            {
+                Bar(At.X-40*S,At.Y,80*S,4*S,Other->Stats()->Health()/Other->Stats()->MaxHealth(),Vermilion);
+                Label(Other->Title(),At.X,At.Y-14*S,.88f,Parchment,.5f);
+            }
+        }
         if (Mode->Trial()) { Task=Enemy && Enemy->Reinforced()?TEXT("避开震击，击败阎烈"):TEXT("打断阎烈的连击"); }
         else if (bNear) { Task=TEXT("F    封印古槐"); }
         else if (!Enemy) { Task+=FString::Printf(TEXT("    %.0f 米"),Dist); }

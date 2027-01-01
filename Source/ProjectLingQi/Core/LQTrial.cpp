@@ -97,6 +97,7 @@ bool ALQGameMode::ResumeAt(ALQHero* Hero,const FLQBookmark& Entry)
     if (!Street || !Hero || !Hero->Ally() || !Entry.Exists() || !Entry.Valid()) { return false; }
     const FLQBookmark Point=Entry;
     if (Enemy) { Enemy->Destroy(); Enemy=nullptr; }
+    if (Support) { Support->Destroy(); Support=nullptr; }
     Zone=Point.Section;
     bComplete=Point.bCleared;
     bTrial=bTrialFailed=false;
@@ -134,7 +135,7 @@ void ALQGameMode::AwardMastery(const ALQHero* Hero,int Index)
 void ALQGameMode::StartTrial(ALQHero* Hero)
 {
     if (!CanTrial() || !Hero || Hero->Stats()->Health()<=0 || Hero->IsDodging() || Hero->Stats()->IsAttacking()) { return; }
-    const FTransform At(FRotator(0,180,0),FVector(LQStreet::Encounter[2],0,LQStreet::Top+119));
+    const FTransform At(FRotator(0,180,0),FVector(LQStreet::Landing+2200,0,LQStreet::Top+119));
     Enemy=GetWorld()->SpawnActorDeferred<ALQRevenant>(ALQRevenant::StaticClass(),At);
     if (!Enemy) { return; }
     bComplete=bTrialFailed=false;

@@ -189,12 +189,25 @@ void ALQGameMode::TickStreet(float Delta)
     if (Duel==ELQDuel::Training)
     {
         if (Hero->GetActorLocation().X<Trigger[Zone]) { return; }
-        constexpr ELQEnemyStyle Kind[]={ELQEnemyStyle::Blade,ELQEnemyStyle::Ranged,ELQEnemyStyle::Serpent};
-        const FTransform At(FRotator(0,180,0),FVector(Encounter[Zone],0,Height+(Zone==2?139:100)));
-        Enemy=GetWorld()->SpawnActorDeferred<ALQRevenant>(ALQRevenant::StaticClass(),At);
+        const FVector P=Hero->GetActorLocation();
+        if (Zone==2 && P.Z<Top) { return; }
+        auto Spawn=[&](ELQEnemyStyle Style,double X,double Y)->ALQRevenant*
+        {
+            const FTransform At(FRotator(0,180,0),FVector(X,Y,Height+(Zone==2?139:100)));
+            auto* Unit=GetWorld()->SpawnActorDeferred<ALQRevenant>(ALQRevenant::StaticClass(),At);
+            if (!Unit) { return nullptr; }
+            Unit->Hunt(Hero,Style);
+            Unit->FinishSpawning(At);
+            return Unit;
+        };
+        Enemy=Spawn(Zone==2?ELQEnemyStyle::Serpent:ELQEnemyStyle::Blade,Encounter[Zone],Zone==1?-85.:0.);
         if (!Enemy) { return; }
-        Enemy->Hunt(Hero,Kind[Zone]);
-        Enemy->FinishSpawning(At);
+        if (Zone==1)
+        {
+            Support=Spawn(ELQEnemyStyle::Ranged,Encounter[1]+472,159);
+            if (!Support) { Enemy->Destroy(); Enemy=nullptr; return; }
+        }
+        UE_LOG(LogTemp,Display,TEXT("LQ_ROUTE wave=%d foes=%d heroX=%.0f heroZ=%.0f spawnX=%d"),Zone+1,Support?2:1,P.X,P.Z,Encounter[Zone]);
         Street->ShutBehind(Zone);
         Hero->SetTarget(Enemy);
         Duel=ELQDuel::Active;
@@ -203,9 +216,22 @@ void ALQGameMode::TickStreet(float Delta)
     }
     if (Duel==ELQDuel::Active)
     {
+        if (Support && Support->Stats()->Health()<=0)
+        {
+            Support->Destroy();
+            Support=nullptr;
+        }
+        if (Support && Enemy->Stats()->Health()<=0 && Hero->Stats()->Health()>0)
+        {
+            Enemy->Destroy();
+            Enemy=Support;
+            Support=nullptr;
+            Hero->SetTarget(Enemy);
+        }
         if (Hero->Stats()->Health()<=0) { Duel=ELQDuel::Defeat; }
         else if (Enemy->Stats()->Health()<=0) { Duel=ELQDuel::Victory; }
         else { return; }
+        if (Support) { Support->Destroy(); Support=nullptr; }
         if (Duel==ELQDuel::Victory) { AwardMastery(Hero,Zone); }
         ResetIn=Duel==ELQDuel::Victory?1.3f:2.3f;
         Hero->SetTarget(nullptr);

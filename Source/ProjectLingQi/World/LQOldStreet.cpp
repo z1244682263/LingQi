@@ -217,7 +217,8 @@ void ALQOldStreet::ShutBehind(int Zone)
     Rear->ClearInstances();
     SealTrace->ClearInstances();
     const double Z=Zone==2?Top:0;
-    const double X=Trigger[Zone]-270.;
+    // Keep the shared summit arena open from the trial spawn, independent of the story trigger.
+    const double X=Zone==2?Landing+180.:Trigger[Zone]-270.;
     const double Span=Zone==2?4120:1980;
     Box(Rear,{X,0,Z+182},{6,Span,392});
     for(double D:{-1.,1.}) { Box(SealTrace,{X+8*D,0,Z+3},{3,Span,4}); }

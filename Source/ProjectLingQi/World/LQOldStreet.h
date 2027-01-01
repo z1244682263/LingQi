@@ -12,8 +12,9 @@ namespace LQStreet
 {
 constexpr int Top=1600, StairX=9400, Steps=80, Tread=40, Rise=20;
 constexpr int Landing=StairX+Steps*Tread, Tree=16500, Shrine=16040;
-constexpr int Trigger[]={1420,5650,13050};
-constexpr int Encounter[]={3450,6740,14800};
+constexpr int GateX=846, SummitApproach=14100;
+constexpr int Trigger[]={1420,5650,SummitApproach};
+constexpr int Encounter[]={3450,6740,15300};
 constexpr int Barrier[]={4830,8820,15660};
 constexpr int Checkpoint[]={0,5130,12750};
 }

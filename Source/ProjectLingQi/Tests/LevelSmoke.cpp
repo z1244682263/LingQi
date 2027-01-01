@@ -54,6 +54,18 @@ void FLQLevelSmoke::Step(APlayerController& Controller,const FKeys& Keys)
         UE_LOG(LogTemp,Display,TEXT("LQ_LEVEL frame=%d stage=%d XYZ=%.0f %.0f %.0f HP=%.0f enemy=%.0f"),Frame,Stage,P.X,P.Y,P.Z,
             Hero->Stats()->Health(),Enemy?Enemy->Stats()->Health():0.f);
     }
+    if (Stage==2 && State==ELQDuel::Training && P.X>LQStreet::Landing && P.X<LQStreet::SummitApproach)
+    {
+        bSummitQuiet=true;
+        Capture(3012);
+    }
+    if (State==ELQDuel::Active && Stage==1 && Mode->SecondOpponent())
+    {
+        bPair=Enemy && Enemy->Style()==ELQEnemyStyle::Blade && Mode->SecondOpponent()->Style()==ELQEnemyStyle::Ranged;
+        Capture(3013);
+    }
+    if (Stage==2 && State==ELQDuel::Active && (!bSummitQuiet || P.Z<LQStreet::Top))
+    { return Finish(false,TEXT("Boss appeared before the summit")); }
     if (Frame==60) { Capture(3001); }
     if (Stage==1 && P.X>5170) { Capture(3002); }
     if (Stage==2 && P.X>8240) { Capture(3003); }
@@ -63,7 +75,7 @@ void FLQLevelSmoke::Step(APlayerController& Controller,const FKeys& Keys)
     if (Mode->Finished())
     {
         Capture(3006);
-        if (!bSafe || !bAtSummit || !bWarned || !bErupted || !bBroke || !bReturned || !bSent) { return Finish(false,TEXT("Missing battle evidence")); }
+        if (!bPair || !bSafe || !bAtSummit || !bWarned || !bErupted || !bBroke || !bReturned || !bSent) { return Finish(false,TEXT("Missing battle evidence")); }
         if (!ClosedAt) { ClosedAt=Frame; }
         bPress=(Frame==ClosedAt+36);
         if (Frame>ClosedAt+45) { return Finish(false,TEXT("Replay failed")); }
@@ -105,12 +117,14 @@ void FLQLevelSmoke::Step(APlayerController& Controller,const FKeys& Keys)
     {
         if (!Enemy || Hero->FocusTarget()!=Enemy) { return Finish(false,TEXT("Focus missing")); }
         const double D=FVector::Dist2D(P,Enemy->GetActorLocation());
+        if (D>300) { AttackAt=0; }
         bMove=D>130;
         bRun=D>620;
         if (Stage==0 && D<275) { Capture(3007); }
         if (Stage==1 && D<435) { Capture(3008); }
         if (Stage==2 && !bAtSummit)
         {
+            Capture(3014);
             bRun=false;
             if (Enemy->Coiling() && !bRolled) { bRoll=bRolled=true; }
             if (bRolled) { bMove=false; }

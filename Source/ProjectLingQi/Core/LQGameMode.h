@@ -20,6 +20,7 @@ public:
     void BeginDuel(ALQHero* Hero, ELQEnemyStyle Type);
     virtual void Tick(float DeltaSeconds) override;
     ALQRevenant* Opponent() const { return Enemy; }
+    ALQRevenant* SecondOpponent() const { return Support; }
     int32 Stage() const { return Zone; }
     bool InStreet() const { return Street!=nullptr; }
     bool Finished() const { return bComplete; }
@@ -60,6 +61,7 @@ private:
     void TickTour();
     void TickStreet(float Delta);
     UPROPERTY(Transient) TObjectPtr<ALQOldStreet> Street;
+    UPROPERTY(Transient) TObjectPtr<ALQRevenant> Support;
     int32 Zone=0;
     bool bComplete=false;
     UPROPERTY(Transient) TObjectPtr<ALQRevenant> Enemy;
